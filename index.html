@@ -38,11 +38,13 @@
       --rosso: #a81c1c;
       --titoli: "Dela Gothic One", "Arial Black", Impact, sans-serif;
       --testo: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
-      --alto-menu: 60px;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100dvh;
       overflow: hidden;
       color: var(--notte);
       font: 400 1.0625rem/1.5 var(--testo);
@@ -61,8 +63,9 @@
       overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
 
-    /* La scena 3D sta dietro alle pagine e parte da sotto il menu */
-    #scena { position: fixed; top: var(--alto-menu); left: 0; width: 100%; height: calc(100% - var(--alto-menu)); display: block; }
+    /* La scena e le pagine condividono lo spazio sotto il menu. */
+    main { position: relative; min-width: 0; }
+    #scena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     #scena.sulla-canna { cursor: pointer; }
 
     .bottone {
@@ -84,9 +87,9 @@
 
     /* ========== MENU ========== */
     .menu {
-      position: fixed; z-index: 10; inset: 0 0 auto 0;
-      height: var(--alto-menu);
-      display: flex; justify-content: center; align-items: center; gap: .25rem;
+      position: relative; z-index: 10;
+      min-height: 60px; padding: .25rem;
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem;
       background: var(--notte); color: #fff;
     }
     .menu a { padding: .55rem .9rem; border-radius: 8px; text-decoration: none; }
@@ -95,7 +98,7 @@
     .menu a[aria-current="page"] { background: var(--limone); color: var(--notte); font-weight: 700; }
 
     /* ========== LE CINQUE PAGINE ========== */
-    .pagina { position: fixed; inset: var(--alto-menu) 0 0 0; overflow-y: auto; }
+    .pagina { position: absolute; inset: 0; overflow: hidden auto; overflow-wrap: anywhere; }
 
     /* Pagina 1: i clic devono arrivare alla canna 3D, quindi la pagina li lascia passare */
     #home { pointer-events: none; }
@@ -170,7 +173,7 @@
 
     /* Pagina 4: rischi e vantaggi, con gli stessi colori delle schede del confronto */
     #analisi {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem clamp(1rem, 2.5vw, 2.5rem);
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem clamp(1rem, 2.5vw, 2.5rem);
       align-content: start;
       padding: clamp(1rem, 3.5vh, 2.5rem) clamp(1rem, 3vw, 3rem) 1.5rem;
     }
@@ -233,18 +236,18 @@
 
     /* ========== TELEFONI E FINESTRE STRETTE ========== */
     @media (max-width: 860px), (max-aspect-ratio: 1/1) {
-      :root { --alto-menu: 52px; }
-      .menu { gap: 0; }
-      .menu a { padding: .45rem .5rem; font-size: 1rem; }
+      .menu { min-height: 52px; gap: 0 .1rem; }
+      .menu a { padding: .35rem clamp(.3rem, 1.4vw, .6rem); font-size: clamp(.875rem, 3.75vw, 1rem); }
+      #idea, #confronto, #quiz { pointer-events: auto; }
       .testo { width: auto; margin: 0; padding: 1.4rem 1.25rem 0; }
       .testo h1 { font-size: clamp(2.3rem, 11.5vw, 5rem); }
       .sottotitolo { margin-top: .9rem; font-size: 1.15rem; }
       .intro { margin: .6rem 0 1rem; font-size: 1.0625rem; }
       .aiuto { margin-top: .9rem; }
-      #confronto { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 36vh; }
+      #confronto { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: clamp(5rem, 35dvh, 18rem); }
       #confronto > * { grid-column: 1; grid-row: auto; }
       .avanti { margin: .5rem 0 1.5rem; }
-      #idea { padding: 34vh 1.6rem 3rem; }
+      #idea { padding: clamp(7rem, 33dvh, 18rem) 1.6rem 3rem; }
       .pensiero { width: auto; margin: 0; }
       .contenuto { padding: .8rem 1.1rem 1rem; border-radius: 40px; }
       .contenuto li { padding-left: 3rem; }
@@ -254,16 +257,19 @@
       .bolla-1 { left: 60%; top: -84px; width: 30px; height: 30px; }
       .bolla-2 { left: 56%; top: -108px; width: 20px; height: 20px; }
       .bolla-3 { left: 53%; top: -126px; width: 12px; height: 12px; }
-      #analisi { grid-template-columns: 1fr; }
-      #quiz { padding-top: 27vh; }
+      #analisi { grid-template-columns: minmax(0, 1fr); }
+      #quiz { padding-top: clamp(4rem, 26dvh, 14rem); }
       .foglio { margin: 0 auto; }
+      .senza-3d #idea, .senza-3d #confronto, .senza-3d #quiz { padding-top: 3rem; }
+    }
+    @media (max-width: 380px) {
+      .meta header { gap: .65rem; }
+      .meta header svg { width: 44px; }
     }
   </style>
 </head>
 
 <body>
-  <canvas id="scena" aria-hidden="true"></canvas>
-
   <nav class="menu" aria-label="Pagine del sito">
     <a href="#home">Home</a>
     <a href="#idea">Idea</a>
@@ -273,6 +279,7 @@
   </nav>
 
   <main>
+    <canvas id="scena" aria-hidden="true"></canvas>
     <!-- ==================== PAGINA 1: HOME ==================== -->
     <section class="pagina" id="home" aria-labelledby="titolo-home">
       <div class="testo">
@@ -814,8 +821,10 @@
       const meta = { x: 0, y: 0, z: 2, scala: 1 };
       let stretta = false;
       function inquadra() {
-        const w = canvas.clientWidth, h = canvas.clientHeight, aspetto = w / h;
-        stretta = innerWidth <= 860 || innerWidth <= innerHeight;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        const aspetto = w / h;
+        stretta = layoutCompatto.matches;
         renderer.setSize(w, h, false);
         camera.aspect = aspetto;
         if (stretta) {
@@ -1011,10 +1020,12 @@
         });
         renderer.render(scena, camera);
       }
-      addEventListener("resize", () => {
+      const ridimensiona = () => {
         inquadra();
         if (modo === "libero") liberaPesce(0.2);
-      });
+      };
+      new ResizeObserver(ridimensiona).observe(canvas);
+      layoutCompatto.addEventListener("change", ridimensiona);
       inquadra();
       renderer.setAnimationLoop(disegna);
 
@@ -1025,6 +1036,7 @@
   <!-- ==================== PAGINE E QUIZ ==================== -->
   <script>
     const $ = (id) => document.getElementById(id);
+    const layoutCompatto = matchMedia("(max-width: 860px), (max-aspect-ratio: 1/1)");
 
     // Se una libreria non si carica o manca WebGL, il sito funziona lo stesso senza 3D.
     let scena3d = null;
@@ -1070,7 +1082,7 @@
       if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         if (nuova === "idea") {                          // le bolle salgono, poi si apre la nuvola
           gsap.fromTo(".bolla", { scale: 0 }, { scale: 1, duration: 0.3, stagger: 0.15, delay: 0.6, ease: "back.out(2)", clearProps: "transform" });
-          gsap.fromTo(".nuvola", { scale: 0, transformOrigin: innerWidth <= 860 ? "55% 0%" : "0% 60%" }, { scale: 1, duration: 0.6, delay: 1, ease: "back.out(1.3)", clearProps: "transform" });
+          gsap.fromTo(".nuvola", { scale: 0, transformOrigin: layoutCompatto.matches ? "55% 0%" : "0% 60%" }, { scale: 1, duration: 0.6, delay: 1, ease: "back.out(1.3)", clearProps: "transform" });
         }
         if (nuova === "confronto") {
           gsap.fromTo(".anonimo", { xPercent: -115 }, { xPercent: 0, duration: 0.7, ease: "power3.out", clearProps: "transform" });
