@@ -111,7 +111,7 @@
 
     /* Pagina 2: il pensiero di Nick. I cerchi bianchi dietro al testo formano la nuvola;
        le quattro ombre senza sfocatura disegnano un unico contorno attorno a tutto. */
-    #idea { padding: clamp(2.5rem, 8vh, 5rem) clamp(2rem, 5vw, 5rem) 2rem; pointer-events: none; }
+    #idea { padding: clamp(2.5rem, 8vh, 5rem) max(2rem, 5vw, (100% - 78rem) / 2) 2rem; pointer-events: none; }
     .pensiero {
       position: relative;
       width: min(60%, 46rem); margin-left: auto;
@@ -247,16 +247,16 @@
       #confronto { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: clamp(5rem, 35dvh, 18rem); }
       #confronto > * { grid-column: 1; grid-row: auto; }
       .avanti { margin: .5rem 0 1.5rem; }
-      #idea { padding: clamp(7rem, 33dvh, 18rem) 1.6rem 3rem; }
+      #idea { padding: clamp(8rem, 35dvh, 18rem) 1.6rem 3rem; }
       .pensiero { width: auto; margin: 0; }
       .contenuto { padding: .8rem 1.1rem 1rem; border-radius: 40px; }
       .contenuto li { padding-left: 3rem; }
       .sbuffi span:nth-child(n+4):nth-child(-n+7) { width: 70px; }
       .sbuffi span:nth-child(4), .sbuffi span:nth-child(5) { right: -12px; }
       .sbuffi span:nth-child(6), .sbuffi span:nth-child(7) { left: -12px; }
-      .bolla-1 { left: 60%; top: -84px; width: 30px; height: 30px; }
-      .bolla-2 { left: 56%; top: -108px; width: 20px; height: 20px; }
-      .bolla-3 { left: 53%; top: -126px; width: 12px; height: 12px; }
+      .bolla-1 { left: 60%; top: -58px; width: 25px; height: 25px; }
+      .bolla-2 { left: 56%; top: -79px; width: 17px; height: 17px; }
+      .bolla-3 { left: 53%; top: -95px; width: 11px; height: 11px; }
       #analisi { grid-template-columns: minmax(0, 1fr); }
       #quiz { padding-top: clamp(4rem, 26dvh, 14rem); }
       .foglio { margin: 0 auto; }
@@ -820,6 +820,25 @@
       let pagina = "home", modo = "nascosto";   // modo del pesce: nascosto, lenza, libero
       const meta = { x: 0, y: 0, z: 2, scala: 1 };
       let stretta = false;
+      const idea = document.getElementById("idea");
+      const pensiero = idea.querySelector(".pensiero");
+      const ultimaBolla = idea.querySelector(".bolla-3");
+      function posizioneIdea(w, h) {
+        // Gli offset restano stabili anche mentre le bolle si animano.
+        const bollaX = pensiero.offsetLeft + ultimaBolla.offsetLeft;
+        const bollaY = pensiero.offsetTop + ultimaBolla.offsetTop;
+        const diametro = Math.min(290, w * 0.35, h * 0.42,
+          stretta ? Math.max(34, bollaY - 12) : bollaX * 0.7);
+        const x = stretta
+          ? bollaX + ultimaBolla.offsetWidth / 2
+          : bollaX - diametro * 0.42;
+        const y = stretta
+          ? bollaY - diametro * 0.54
+          : Math.min(h - diametro * 0.6 - 12, bollaY + diametro * 0.35);
+        // Il diametro apparente dipende dalla distanza della camera e dall'altezza del canvas.
+        const scala = diametro / h * (camera.position.z - 2) / 3.8;
+        return [2 * x / w - 1, 1 - 2 * (y - idea.scrollTop) / h, scala];
+      }
       function inquadra() {
         const w = canvas.clientWidth, h = canvas.clientHeight;
         if (!w || !h) return;
@@ -843,11 +862,12 @@
       // Trasforma un punto dello schermo (-1..1) nel punto 3D dove va messo il pesce
       function calcolaMeta() {
         // Per ogni pagina: posizione orizzontale, verticale e grandezza (telefono, computer)
-        const [sx, sy, scala] = {
-          idea: stretta ? [-0.2, 0.64, 0.75] : [-0.66, -0.42, 1.15],
-          analisi: [0, -1.7, 0.6],                       // si tuffa sotto il bordo dello schermo
-          quiz: stretta ? [0, 0.7, 0.58] : [-0.6, -0.05, 1.15]
-        }[pagina] || (stretta ? [0.04, 0.6, 0.85] : [0.015, -0.02, 0.92]);
+        const posizione = {
+          idea: () => posizioneIdea(canvas.clientWidth, canvas.clientHeight),
+          analisi: () => [0, -1.7, 0.6],                       // si tuffa sotto il bordo dello schermo
+          quiz: () => stretta ? [0, 0.7, 0.58] : [-0.6, -0.05, 1.15]
+        }[pagina];
+        const [sx, sy, scala] = posizione ? posizione() : (stretta ? [0.04, 0.6, 0.85] : [0.015, -0.02, 0.92]);
         const raggio = new THREE.Vector3(sx, sy, 0.5).unproject(camera).sub(camera.position);
         raggio.multiplyScalar((2 - camera.position.z) / raggio.z).add(camera.position);
         Object.assign(meta, { x: raggio.x, y: raggio.y, scala });
@@ -1024,7 +1044,15 @@
         inquadra();
         if (modo === "libero") liberaPesce(0.2);
       };
-      new ResizeObserver(ridimensiona).observe(canvas);
+      const misureScena = new ResizeObserver(ridimensiona);
+      misureScena.observe(canvas);
+      misureScena.observe(pensiero);
+      idea.addEventListener("scroll", () => {
+        if (pagina !== "idea" || modo !== "libero") return;
+        calcolaMeta();
+        gsap.killTweensOf(pesce.position);
+        pesce.position.set(meta.x, meta.y, meta.z);
+      }, { passive: true });
       layoutCompatto.addEventListener("change", ridimensiona);
       inquadra();
       renderer.setAnimationLoop(disegna);
