@@ -1,0 +1,17 @@
+FONTI DEL PROGETTO "IDENTITÀ DIGITALE"
+
+1. Garante per la protezione dei dati personali, pagina sui minori
+   https://www.garanteprivacy.it/temi/minori
+   Usata per: consenso digitale a 14 anni, cyberbullismo, tutela dei dati.
+
+2. Commissariato di P.S. online, Polizia Postale
+   https://www.commissariatodips.it/
+   Usata per: reati online, segnalazioni, consigli per i ragazzi.
+
+3. Portale della Carta d'Identità Elettronica, Ministero dell'Interno
+   https://www.cartaidentita.interno.gov.it/
+   Usata per: che cos'è la CIE e come funziona "Entra con CIE".
+
+4. AgID, Agenzia per l'Italia Digitale
+   https://www.agid.gov.it/it/ambiti-intervento/identita-digitale
+   Usata per: identità digitale, SPID e CIE.

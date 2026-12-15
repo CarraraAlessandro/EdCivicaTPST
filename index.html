@@ -1,11 +1,1254 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identità Digitale: sicurezza online senza rinunciare alla privacy</title>
+  <meta name="description" content="Entrare nei social con la Carta d'Identità Elettronica e mostrare solo un nickname: pro, contro e un quiz per farsi un'idea.">
+
+  <style>
+    /* ========== CARATTERI (file dei font presi dalla CDN jsDelivr) ========== */
+    @font-face {
+      font-family: "Dela Gothic One";
+      src: url("https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/files/dela-gothic-one-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5.3.1/files/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5.3.1/files/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    /* ========== COLORI E REGOLE GENERALI ========== */
+    :root {
+      --notte: #0f2c47;
+      --laguna: #1fa9ba;
+      --schiuma: #effcf8;
+      --limone: #ffd23f;
+      --corallo: #ff6b6b;
+      --viola: #6a4ce0;
+      --rosso: #a81c1c;
+      --titoli: "Dela Gothic One", "Arial Black", Impact, sans-serif;
+      --testo: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+      --alto-menu: 60px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      color: var(--notte);
+      font: 400 1.0625rem/1.5 var(--testo);
+      background: linear-gradient(#a9e4f2 0%, #dff5ee 36%, #fff0bf 58%);
+    }
+    /* Sfondo di riserva se la scena 3D non parte */
+    body.senza-3d { background: linear-gradient(#a9e4f2 0%, #dff5ee 40%, #fff0bf 62%, #7fd4d6 62%, #1b93a6 100%); }
+    h1, h2, h3 { margin: 0; font-family: var(--titoli); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+    h1:focus, h2:focus { outline: none; }
+    p, ul { margin: 0; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 4px solid var(--viola); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .solo-lettori {
+      position: absolute; width: 1px; height: 1px; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+
+    /* La scena 3D sta dietro alle pagine e parte da sotto il menu */
+    #scena { position: fixed; top: var(--alto-menu); left: 0; width: 100%; height: calc(100% - var(--alto-menu)); display: block; }
+    #scena.sulla-canna { cursor: pointer; }
+
+    .bottone {
+      display: inline-block;
+      padding: .8rem 1.5rem .7rem;
+      border: 0;
+      border-radius: 10px;
+      background: var(--limone);
+      box-shadow: 0 5px 0 var(--notte);
+      color: var(--notte);
+      font: 400 1.0625rem/1.2 var(--titoli);
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .bottone:hover { background: #ffe07a; }
+    .bottone:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--notte); }
+    .bottone:disabled { background: #fff; cursor: default; }
+
+    /* ========== MENU ========== */
+    .menu {
+      position: fixed; z-index: 10; inset: 0 0 auto 0;
+      height: var(--alto-menu);
+      display: flex; justify-content: center; align-items: center; gap: .25rem;
+      background: var(--notte); color: #fff;
+    }
+    .menu a { padding: .55rem .9rem; border-radius: 8px; text-decoration: none; }
+    .menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .menu a:focus-visible { outline-color: var(--limone); outline-offset: -2px; }
+    .menu a[aria-current="page"] { background: var(--limone); color: var(--notte); font-weight: 700; }
+
+    /* ========== LE CINQUE PAGINE ========== */
+    .pagina { position: fixed; inset: var(--alto-menu) 0 0 0; overflow-y: auto; }
+
+    /* Pagina 1: i clic devono arrivare alla canna 3D, quindi la pagina li lascia passare */
+    #home { pointer-events: none; }
+    #home .testo { pointer-events: auto; }
+    .testo { width: min(46%, 41rem); margin-left: clamp(1.25rem, 5vw, 5rem); padding: clamp(1.25rem, 5.5vh, 5rem) 0 2rem; }
+    .testo h1 { font-size: clamp(2.5rem, 6.2vw, 6rem); line-height: 1; }
+    .sottotitolo { margin-top: 1.5rem; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 700; line-height: 1.3; }
+    .intro { max-width: 34rem; margin: 1rem 0 1.6rem; font-size: 1.125rem; }
+    .aiuto { margin-top: 1.2rem; font-weight: 700; }
+
+    /* Pagina 2: il pensiero di Nick. I cerchi bianchi dietro al testo formano la nuvola;
+       le quattro ombre senza sfocatura disegnano un unico contorno attorno a tutto. */
+    #idea { padding: clamp(2.5rem, 8vh, 5rem) clamp(2rem, 5vw, 5rem) 2rem; pointer-events: none; }
+    .pensiero {
+      position: relative;
+      width: min(60%, 46rem); margin-left: auto;
+      filter: drop-shadow(3px 0 0 var(--notte)) drop-shadow(-3px 0 0 var(--notte))
+              drop-shadow(0 3px 0 var(--notte)) drop-shadow(0 -3px 0 var(--notte));
+      pointer-events: auto;
+    }
+    .sbuffi span { position: absolute; border-radius: 50%; background: #fff; }
+    .sbuffi span:nth-child(1) { left: 4%; top: -28px; width: 30%; height: 110px; }
+    .sbuffi span:nth-child(2) { left: 28%; top: -46px; width: 34%; height: 130px; }
+    .sbuffi span:nth-child(3) { right: 6%; top: -30px; width: 36%; height: 120px; }
+    .sbuffi span:nth-child(4) { right: -26px; top: 14%; width: 110px; height: 42%; }
+    .sbuffi span:nth-child(5) { right: -20px; bottom: 6%; width: 110px; height: 42%; }
+    .sbuffi span:nth-child(6) { left: -26px; top: 12%; width: 110px; height: 40%; }
+    .sbuffi span:nth-child(7) { left: -18px; bottom: 8%; width: 110px; height: 42%; }
+    .sbuffi span:nth-child(8) { left: 8%; bottom: -26px; width: 40%; height: 100px; }
+    .sbuffi span:nth-child(9) { right: 8%; bottom: -28px; width: 42%; height: 110px; }
+    .bolla { position: absolute; border-radius: 50%; background: #fff; }
+    .bolla-1 { left: -78px; top: 56%; width: 40px; height: 40px; }
+    .bolla-2 { left: -118px; top: 66%; width: 26px; height: 26px; }
+    .bolla-3 { left: -146px; top: 73%; width: 15px; height: 15px; }
+    .contenuto { position: relative; padding: 1.4rem 2.4rem 1.6rem; border-radius: 60px; background: #fff; }
+    .contenuto h2 { font-size: clamp(1.7rem, 3.2vw, 2.7rem); }
+    .chiave { margin-top: .5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; color: var(--viola); }
+    .contenuto ol { margin: .9rem 0 1.3rem; padding: 0; list-style: none; counter-reset: passo; }
+    .contenuto li { position: relative; padding: .55rem 0 .55rem 3.4rem; counter-increment: passo; }
+    .contenuto li::before {
+      content: counter(passo);
+      position: absolute; left: 0; top: .65rem;
+      width: 2.4rem; height: 2.4rem; border-radius: 50%;
+      background: var(--notte); color: #fff;
+      font: 400 1.1rem/2.4rem var(--titoli); text-align: center;
+    }
+    .contenuto li strong { display: block; font-size: 1.125rem; }
+
+    /* Pagina 3: due schede ai lati, il pesce in mezzo */
+    #confronto {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 30vw) minmax(0, 1fr);
+      padding: clamp(1rem, 4vh, 2.5rem) clamp(1rem, 3vw, 3rem);
+      align-items: start;
+      pointer-events: none;
+    }
+    #confronto > * { pointer-events: auto; }
+    .scheda { padding: 1.5rem 1.6rem 1.7rem; }
+    .scheda svg { display: block; height: clamp(84px, 14vh, 130px); margin: 0 auto 1rem; }
+    .scheda h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); text-align: center; }
+    .scheda ul { padding: 0; margin-top: 1.1rem; list-style: none; }
+    .scheda li { padding: .6rem 0; border-top: 2px solid; }
+    .scheda strong { display: block; }
+    .anonimo { background: var(--notte); color: #fff; border-radius: 4px; }
+    .anonimo li { border-color: #3c5a78; }
+    .anonimo strong { color: #ffaaa5; }
+    .cie { background: var(--schiuma); border-radius: 26px; }
+    .cie li { border-color: #a5dcd0; }
+    .cie strong { color: #0a6a4b; }
+    .avanti { align-self: end; justify-self: center; grid-column: 2; grid-row: 1; }
+    .cie { grid-column: 3; grid-row: 1; }
+
+    /* Pagina 4: rischi e vantaggi, con gli stessi colori delle schede del confronto */
+    #analisi {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem clamp(1rem, 2.5vw, 2.5rem);
+      align-content: start;
+      padding: clamp(1rem, 3.5vh, 2.5rem) clamp(1rem, 3vw, 3rem) 1.5rem;
+    }
+    .meta { padding: clamp(1.25rem, 3vh, 2rem) clamp(1.25rem, 2.5vw, 2.5rem); }
+    .meta header { display: flex; align-items: center; gap: 1.1rem; }
+    .meta header svg { flex: none; width: clamp(64px, 6.5vw, 100px); height: auto; }
+    .meta h2 { font-size: clamp(1.4rem, 2.2vw, 2.1rem); }
+    .meta ul { padding: 0; margin-top: 1rem; list-style: none; }
+    .meta li { padding: .6rem 0; border-top: 2px solid; }
+    .meta strong { display: block; font-size: 1.125rem; }
+    .rischi { background: var(--notte); color: #fff; border-radius: 4px; }
+    .rischi li { border-color: #3c5a78; }
+    .rischi strong { color: #ffaaa5; }
+    .vantaggi { background: var(--schiuma); border-radius: 26px; }
+    .vantaggi li { border-color: #a5dcd0; }
+    .vantaggi strong { color: #0a6a4b; }
+    #analisi .bottone { grid-column: 1 / -1; justify-self: center; }
+
+    /* Pagina 5: il quiz */
+    #quiz { padding: clamp(1rem, 4vh, 2.5rem) clamp(1rem, 5vw, 5rem); pointer-events: none; }
+    .foglio {
+      pointer-events: auto;
+      width: min(100%, 44rem); margin-left: auto;
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+      background: #fff; border-radius: 14px;
+    }
+    .avanzamento { display: flex; gap: 6px; margin-bottom: 1.1rem; }
+    .avanzamento span { flex: 1; height: 10px; border-radius: 5px; background: #d5e3ea; }
+    .avanzamento .ora { background: var(--viola); }
+    .avanzamento .giusta { background: #12a06f; }
+    .avanzamento .sbagliata { background: var(--corallo); }
+    .avanzamento .opinione { background: var(--limone); }
+    .foglio h2 { font-size: clamp(1.3rem, 2.3vw, 1.8rem); line-height: 1.25; }
+    .tipo { margin-bottom: .35rem; font-weight: 700; color: var(--viola); }
+    .risposte { display: grid; gap: .6rem; margin: 1.2rem 0; }
+    .risposta {
+      display: flex; gap: .85rem; align-items: center;
+      width: 100%; padding: .75rem 1rem;
+      border: 2px solid #9db4c2; border-radius: 8px;
+      background: #fff; color: inherit;
+      font: inherit; text-align: left; cursor: pointer;
+    }
+    .risposta:hover:enabled { border-color: var(--viola); background: #f3f0ff; }
+    .risposta:disabled { cursor: default; }
+    /* La casella da "crocettare" */
+    .casella {
+      flex: none; width: 28px; height: 28px;
+      border: 2px solid var(--notte); border-radius: 4px;
+      font: 700 1.25rem/24px var(--testo); text-align: center;
+    }
+    .risposta.giusta { border-color: #0c7a54; background: #dcf8ec; }
+    .risposta.sbagliata { border-color: var(--rosso); background: #ffe6e3; }
+    .risposta.scelta { border-color: var(--viola); background: #f3f0ff; }
+    .spiegazione { margin-bottom: 1.2rem; }
+    .spiegazione strong { display: block; }
+    .profilo { margin: .3rem 0 .8rem; font-size: clamp(1.8rem, 4vw, 2.9rem) !important; color: var(--viola); }
+    .foglio .blocco { margin-top: 1rem; }
+    .foglio ul { margin: .35rem 0 1.5rem; padding-left: 1.2rem; }
+    .versione { margin-top: 1.5rem; font-size: .9375rem; color: #45606f; }
+
+    /* ========== TELEFONI E FINESTRE STRETTE ========== */
+    @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+      :root { --alto-menu: 52px; }
+      .menu { gap: 0; }
+      .menu a { padding: .45rem .5rem; font-size: 1rem; }
+      .testo { width: auto; margin: 0; padding: 1.4rem 1.25rem 0; }
+      .testo h1 { font-size: clamp(2.3rem, 11.5vw, 5rem); }
+      .sottotitolo { margin-top: .9rem; font-size: 1.15rem; }
+      .intro { margin: .6rem 0 1rem; font-size: 1.0625rem; }
+      .aiuto { margin-top: .9rem; }
+      #confronto { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 36vh; }
+      #confronto > * { grid-column: 1; grid-row: auto; }
+      .avanti { margin: .5rem 0 1.5rem; }
+      #idea { padding: 34vh 1.6rem 3rem; }
+      .pensiero { width: auto; margin: 0; }
+      .contenuto { padding: .8rem 1.1rem 1rem; border-radius: 40px; }
+      .contenuto li { padding-left: 3rem; }
+      .sbuffi span:nth-child(n+4):nth-child(-n+7) { width: 70px; }
+      .sbuffi span:nth-child(4), .sbuffi span:nth-child(5) { right: -12px; }
+      .sbuffi span:nth-child(6), .sbuffi span:nth-child(7) { left: -12px; }
+      .bolla-1 { left: 60%; top: -84px; width: 30px; height: 30px; }
+      .bolla-2 { left: 56%; top: -108px; width: 20px; height: 20px; }
+      .bolla-3 { left: 53%; top: -126px; width: 12px; height: 12px; }
+      #analisi { grid-template-columns: 1fr; }
+      #quiz { padding-top: 27vh; }
+      .foglio { margin: 0 auto; }
+    }
+  </style>
 </head>
+
 <body>
-    
+  <canvas id="scena" aria-hidden="true"></canvas>
+
+  <nav class="menu" aria-label="Pagine del sito">
+    <a href="#home">Home</a>
+    <a href="#idea">Idea</a>
+    <a href="#confronto">Confronto</a>
+    <a href="#analisi">Analisi</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+
+  <main>
+    <!-- ==================== PAGINA 1: HOME ==================== -->
+    <section class="pagina" id="home" aria-labelledby="titolo-home">
+      <div class="testo">
+        <h1 id="titolo-home" tabindex="-1">Identità Digitale</h1>
+        <p class="sottotitolo">Sicurezza online senza rinunciare alla privacy</p>
+        <p class="intro">
+          E se per aprire un profilo social servisse la Carta d'Identità Elettronica?
+          Gli altri vedrebbero solo il tuo nickname. Il tuo vero nome salterebbe fuori
+          soltanto se qualcuno commette un reato.
+        </p>
+        <button class="bottone" id="pesca" type="button">Tira su la lenza</button>
+        <p class="aiuto" id="aiuto">Puoi anche cliccare sulla canna da pesca.</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 2: LA NOSTRA IDEA ==================== -->
+    <section class="pagina" id="idea" aria-labelledby="titolo-idea" hidden>
+      <div class="pensiero">
+        <span class="bolla bolla-3"></span><span class="bolla bolla-2"></span><span class="bolla bolla-1"></span>
+        <div class="nuvola">
+          <div class="sbuffi" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="contenuto">
+            <h2 id="titolo-idea" tabindex="-1">La nostra idea</h2>
+            <p class="chiave">Nickname per tutti, nome vero solo per la legge.</p>
+            <ol>
+              <li><strong>Ti iscrivi con la CIE</strong> Il social riceve un codice e la conferma della tua età, non il tuo nome.</li>
+              <li><strong>Scegli un nickname</strong> È l'unica cosa che vedono gli altri utenti.</li>
+              <li><strong>Se c'è un reato, si può risalire a te</strong> Lo fa la Polizia Postale, su richiesta dell'autorità giudiziaria.</li>
+            </ol>
+            <a class="bottone" href="#confronto">Vai al confronto</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGINA 3: CONFRONTO ==================== -->
+    <section class="pagina" id="confronto" aria-labelledby="titolo-confronto" hidden>
+      <h2 class="solo-lettori" id="titolo-confronto" tabindex="-1">Anonimato totale e login con CIE a confronto</h2>
+
+      <article class="scheda anonimo">
+        <svg viewBox="0 0 160 110" aria-hidden="true">
+          <path d="M44 46 54 12q2-7 9-5l17 5 17-5q7-2 9 5l10 34z" fill="#fff"/>
+          <path d="M12 50q68-16 136 0-68 14-136 0z" fill="#fff"/>
+          <path d="M47 37q33-6 66 0l3 9q-36-6-72 0z" fill="#ff6b6b"/>
+          <circle cx="52" cy="80" r="20" fill="none" stroke="#fff" stroke-width="8"/>
+          <circle cx="108" cy="80" r="20" fill="none" stroke="#fff" stroke-width="8"/>
+          <path d="M71 76q9-7 18 0" fill="none" stroke="#fff" stroke-width="8"/>
+        </svg>
+        <h3>Anonimato totale: i contro</h3>
+        <ul>
+          <li><strong>Senso di impunità</strong> Chi insulta o minaccia pensa di non essere mai scoperto.</li>
+          <li><strong>Bot e profili falsi</strong> Una persona sola può aprire centinaia di account.</li>
+          <li><strong>Fake news e truffe</strong> Chi le diffonde sparisce e ricomincia con un altro profilo.</li>
+          <li><strong>Cyberbullismo</strong> La vittima non sa chi ha davanti e le indagini si allungano.</li>
+        </ul>
+      </article>
+
+      <a class="bottone avanti" href="#analisi">Vai all'analisi</a>
+
+      <article class="scheda cie">
+        <svg viewBox="0 0 170 110" aria-hidden="true">
+          <rect x="4" y="5" width="162" height="100" rx="12" fill="#0f2c47"/>
+          <rect x="10" y="11" width="150" height="88" rx="7" fill="#bfeadf"/>
+          <path d="M10 70q38-26 75-4t75-10v36a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7z" fill="#8fd8c8"/>
+          <rect x="20" y="30" width="44" height="56" rx="4" fill="#fff"/>
+          <circle cx="42" cy="50" r="11" fill="#6a4ce0"/>
+          <path d="M24 86q2-21 18-21t18 21z" fill="#6a4ce0"/>
+          <rect x="76" y="32" width="46" height="8" rx="4" fill="#0f2c47"/>
+          <rect x="76" y="48" width="66" height="6" rx="3" fill="#0f2c47" opacity=".55"/>
+          <rect x="76" y="60" width="56" height="6" rx="3" fill="#0f2c47" opacity=".55"/>
+          <rect x="122" y="70" width="28" height="21" rx="4" fill="#ffd23f" stroke="#0f2c47" stroke-width="2"/>
+          <path d="M122 80h9m10 0h9M131 70v21m10-21v21" stroke="#0f2c47" stroke-width="2"/>
+          <rect x="20" y="18" width="62" height="6" rx="3" fill="#0f2c47"/>
+        </svg>
+        <h3>Login con CIE: i pro</h3>
+        <ul>
+          <li><strong>Privacy verso gli altri</strong> In pubblico compare solo il nickname che hai scelto.</li>
+          <li><strong>Responsabilità</strong> Dietro ogni profilo c'è una persona vera, che risponde di ciò che fa.</li>
+          <li><strong>Indagini più rapide</strong> Se c'è un reato, la Polizia Postale può risalire al nome, su richiesta dell'autorità giudiziaria.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ==================== PAGINA 4: ANALISI ==================== -->
+    <section class="pagina" id="analisi" aria-label="Analisi critica della proposta" hidden>
+      <div class="meta rischi">
+        <header>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M60 6 116 108H4z" fill="#ff6b6b" stroke="#ff6b6b" stroke-width="10" stroke-linejoin="round"/>
+            <path d="M52 38h16l-4 38h-8z" fill="#0f2c47"/><circle cx="60" cy="90" r="8" fill="#0f2c47"/>
+          </svg>
+          <h2 id="titolo-analisi" tabindex="-1">I problemi e i rischi</h2>
+        </header>
+        <ul>
+          <li><strong>Furto di dati</strong> Un archivio che collega nickname e nomi veri farebbe gola agli hacker. Se lo rubano, l'anonimato di tutti salta in un colpo.</li>
+          <li><strong>Paura di essere sorvegliati</strong> Se lo Stato può sapere chi scrive, qualcuno potrebbe smettere di dire la sua, anche senza fare niente di male.</li>
+          <li><strong>Meno protezione per chi rischia</strong> Attivisti, fonti dei giornalisti e chi denuncia illeciti (i whistleblower) a volte hanno bisogno di un anonimato vero.</li>
+          <li><strong>Qualcuno resta fuori</strong> Chi non ha ancora la CIE, chi ha perso il PIN e chi vive in un Paese senza un documento simile.</li>
+        </ul>
+      </div>
+
+      <div class="meta vantaggi">
+        <header>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" fill="#0c7a54"/>
+            <path d="m32 62 20 21 37-44" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2>I vantaggi e i punti di forza</h2>
+        </header>
+        <ul>
+          <li><strong>Un freno ai reati</strong> Chi sa di poter essere rintracciato ci pensa due volte prima di minacciare o diffamare.</li>
+          <li><strong>Molti meno bot e falsi</strong> Un documento vale per una persona: creare profili finti in serie diventa molto più difficile.</li>
+          <li><strong>Età controllata davvero</strong> Oggi spesso basta inventare una data di nascita. Con la CIE chi è troppo piccolo non passa.</li>
+          <li><strong>Privacy in pubblico</strong> Compagni, sconosciuti e aziende vedono il nickname, non il nome e il cognome.</li>
+        </ul>
+      </div>
+
+      <a class="bottone" href="#quiz">Vai al quiz</a>
+    </section>
+
+    <!-- ==================== PAGINA 5: QUIZ ==================== -->
+    <section class="pagina" id="quiz" aria-label="Quiz finale" hidden>
+      <div class="foglio">
+        <div class="avanzamento" id="avanzamento" aria-hidden="true"></div>
+
+        <div id="domanda">
+          <p class="tipo" id="tipo"></p>
+          <h2 id="testo-domanda" tabindex="-1">Quiz</h2>
+          <div class="risposte" id="risposte"></div>
+          <p class="spiegazione" id="spiegazione" role="status"></p>
+          <button class="bottone" id="prossima" type="button" hidden>Prossima domanda</button>
+        </div>
+
+        <div id="risultato" hidden>
+          <p class="tipo" id="punti"></p>
+          <h2 class="profilo" id="profilo" tabindex="-1">Il tuo profilo</h2>
+          <p id="descrizione"></p>
+          <p class="blocco"><strong>Da portare a casa:</strong> nickname per tutti, nome vero solo per la legge.
+            Funziona solo se chi custodisce i dati li protegge bene.</p>
+          <p class="blocco"><strong>Prova subito:</strong> apri il tuo social preferito e controlla quali dati personali vedono gli altri.</p>
+          <p class="blocco"><strong>Per saperne di più:</strong></p>
+          <ul>
+            <li><a href="https://www.garanteprivacy.it/temi/minori">Garante per la protezione dei dati personali, pagina sui minori</a></li>
+            <li><a href="https://www.commissariatodips.it/">Commissariato di P.S. online, Polizia Postale</a></li>
+            <li><a href="https://www.cartaidentita.interno.gov.it/">Portale della Carta d'Identità Elettronica</a></li>
+            <li><a href="https://www.agid.gov.it/it/ambiti-intervento/identita-digitale">AgID, identità digitale</a></li>
+          </ul>
+          <button class="bottone" id="ricomincia" type="button">Rifai il quiz</button>
+          <p class="versione">La proposta è un'idea scolastica: oggi i social non chiedono la CIE per iscriversi.
+            Sito pubblicato il __DATA__, versione __COMMIT__.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Librerie da CDN. "integrity" blocca il file se è diverso da quello previsto. -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" integrity="sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+
+  <!-- ==================== SCENA 3D ==================== -->
+  <script>
+    // creaScena() costruisce mare, molo, canna e pesce e restituisce i comandi
+    // che il resto del sito usa: vai(pagina), pesca(quandoFinito), reagisci(giusto), smaschera(attivo), pensa(attivo).
+    function creaScena(canvas) {
+      const menoMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+      const scena = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
+      scena.add(new THREE.AmbientLight(0xffffff, 0.62));
+      const sole = new THREE.DirectionalLight(0xfff3d6, 0.62);
+      sole.position.set(-4, 8, 7);
+      scena.add(sole);
+
+      // ---------- Materiali in stile cartone animato ----------
+      // Tre soli livelli di luce: è questo che dà l'effetto "disegnato".
+      const livelli = new THREE.DataTexture(new Uint8Array([130, 205, 255]), 3, 1, THREE.RedFormat);
+      livelli.needsUpdate = true;
+      const toon = (colore, altro) => new THREE.MeshToonMaterial({ color: colore, gradientMap: livelli, ...altro });
+
+      // Contorno scuro: una copia dell'oggetto, un po' gonfiata e vista dall'interno.
+      const materialeContorno = new THREE.MeshBasicMaterial({ color: 0x0f2c47, side: THREE.BackSide });
+      materialeContorno.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "vec3 transformed = position + normal * 0.035;"
+        );
+      };
+      function pezzo(geometria, materiale, genitore, contorno = true) {
+        const mesh = new THREE.Mesh(geometria, materiale);
+        if (contorno) mesh.add(new THREE.Mesh(geometria, materialeContorno));
+        genitore.add(mesh);
+        return mesh;
+      }
+
+      // ---------- Mare ----------
+      const materialeMare = new THREE.ShaderMaterial({
+        uniforms: { tempo: { value: 0 } },
+        vertexShader: `
+          uniform float tempo;
+          varying vec2 punto;
+          void main() {
+            vec3 p = position;
+            punto = p.xz;
+            p.y += sin(p.x * 0.7 + tempo) * 0.07 + sin(p.z * 0.9 + tempo * 1.3) * 0.06;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }`,
+        fragmentShader: `
+          uniform float tempo;
+          varying vec2 punto;
+          void main() {
+            float lontano = smoothstep(3.0, -24.0, punto.y);
+            vec3 colore = mix(vec3(0.07, 0.52, 0.61), vec3(0.45, 0.83, 0.84), lontano);
+            float onda = sin(punto.x * 1.1 + sin(punto.y * 1.7 + tempo * 0.6) * 1.4)
+                       + sin(punto.y * 2.6 - tempo * 0.9 + sin(punto.x * 0.8) * 1.6);
+            colore = mix(colore, colore + 0.07, step(0.5, onda));
+            colore = mix(colore, vec3(0.94, 1.0, 0.98), step(1.72, onda) * (1.0 - lontano * 0.8));
+            gl_FragColor = vec4(colore, 1.0);
+          }`
+      });
+      const pianoMare = new THREE.PlaneGeometry(130, 75, 130, 75);
+      pianoMare.rotateX(-Math.PI / 2);
+      pianoMare.translate(0, 0, -27);
+      scena.add(new THREE.Mesh(pianoMare, materialeMare));
+
+      // ---------- Nuvole ----------
+      const materialeNuvola = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const nuvole = [[-15, 11.5, 1.5], [6, 12.8, 1.1], [17, 9.8, 1.7]].map(([x, y, grandezza]) => {
+        const nuvola = new THREE.Group();
+        [[-1.3, 0, 0.75], [-0.3, 0.35, 1.05], [0.9, 0.1, 0.85], [1.8, -0.1, 0.5]].forEach(([dx, dy, r]) => {
+          const palla = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), materialeNuvola);
+          palla.position.set(dx, dy, 0);
+          palla.scale.y = 0.72;
+          nuvola.add(palla);
+        });
+        nuvola.position.set(x, y, -32);
+        nuvola.scale.setScalar(grandezza);
+        scena.add(nuvola);
+        return nuvola;
+      });
+
+      // ---------- Molo, secchio e supporto: tutto dentro "attrezzatura" ----------
+      const attrezzatura = new THREE.Group();
+      scena.add(attrezzatura);
+      const legno = toon(0xc98b52), legnoScuro = toon(0x8f5a35);
+      for (let i = 0; i < 9; i++) {
+        pezzo(new THREE.BoxGeometry(0.72, 0.2, 3.4), i % 2 ? legno : toon(0xd79c62), attrezzatura)
+          .position.set(4.5 + i * 0.78, 0.62, -0.2);
+      }
+      [[4.6, 1.2], [4.6, -1.6], [7.6, 1.2], [7.6, -1.6]].forEach(([x, z]) => {
+        pezzo(new THREE.CylinderGeometry(0.17, 0.19, 2.4, 14), legnoScuro, attrezzatura).position.set(x, -0.2, z);
+      });
+      const secchio = pezzo(new THREE.CylinderGeometry(0.46, 0.34, 0.72, 24), toon(0x1fa9ba), attrezzatura);
+      secchio.position.set(6.55, 1.1, 0.75);
+      const orlo = pezzo(new THREE.TorusGeometry(0.46, 0.05, 8, 28), toon(0xeffcf8), attrezzatura, false);
+      orlo.position.set(6.55, 1.46, 0.75);
+      orlo.rotation.x = Math.PI / 2;
+      const supporto = pezzo(new THREE.CylinderGeometry(0.11, 0.14, 0.9, 14), legnoScuro, attrezzatura);
+      supporto.position.set(5.15, 1.1, 0);
+
+      // ---------- Canna da pesca ----------
+      // La canna è una curva: base fissa, punta che si abbassa quando "piega" sale.
+      const stato = { piega: 0.06, giri: 0, amoY: 0, oscilla: 0 };
+      const base = new THREE.Vector3(5.75, 0.95, 0);
+      const puntaFerma = new THREE.Vector3(1.35, 4.9, 0);
+      const punta = new THREE.Vector3();
+      const curva = new THREE.QuadraticBezierCurve3(base, base.clone().lerp(puntaFerma, 0.55), punta);
+      const c = new THREE.Vector3(), tangente = new THREE.Vector3();
+
+      // Tubo che segue la curva da t0 a t1, con raggio che cambia e un eventuale scostamento.
+      const tubi = [];
+      function tuboSullaCurva(t0, t1, r0, r1, materiale, scosta = 0, contorno = true) {
+        const passi = 26, lati = 12;
+        const geo = new THREE.CylinderGeometry(1, 1, 1, lati, passi, true);
+        const mesh = pezzo(geo, materiale, attrezzatura, contorno);
+        mesh.frustumCulled = false;
+        mesh.children.forEach((figlio) => { figlio.frustumCulled = false; });
+        const aggiorna = () => {
+          const pos = geo.attributes.position, nor = geo.attributes.normal;
+          let k = 0;
+          for (let i = 0; i <= passi; i++) {
+            const f = i / passi, t = t1 + (t0 - t1) * f, r = r1 + (r0 - r1) * f;
+            curva.getPoint(t, c);
+            curva.getTangent(t, tangente);
+            const nx = tangente.y, ny = -tangente.x;         // perpendicolare alla canna
+            for (let j = 0; j <= lati; j++, k++) {
+              const a = (j / lati) * Math.PI * 2, co = Math.cos(a), se = Math.sin(a);
+              pos.setXYZ(k, c.x + nx * (co * r + scosta), c.y + ny * (co * r + scosta), -se * r);
+              nor.setXYZ(k, nx * co, ny * co, -se);
+            }
+          }
+          pos.needsUpdate = nor.needsUpdate = true;
+        };
+        tubi.push(aggiorna);
+        return mesh;
+      }
+      const materialeLenza = new THREE.MeshBasicMaterial({ color: 0x0f2c47 });
+      tuboSullaCurva(0, 0.2, 0.15, 0.13, toon(0xe0ad74));            // impugnatura in sughero
+      tuboSullaCurva(0.2, 0.24, 0.12, 0.12, toon(0xffd23f));         // anello giallo
+      tuboSullaCurva(0.24, 1, 0.085, 0.03, toon(0xff6b6b));          // fusto
+      tuboSullaCurva(0.3, 1, 0.012, 0.012, materialeLenza, -0.13, false); // lenza lungo il fusto
+      const areaClic = tuboSullaCurva(0, 1, 0.6, 0.45, materialeLenza, 0, false);
+      areaClic.visible = false;                                      // invisibile, serve solo per il clic
+
+      const anelli = [0.42, 0.56, 0.7, 0.84, 0.99].map((t) => {
+        const anello = pezzo(new THREE.TorusGeometry(0.085, 0.022, 8, 18), toon(0xffd23f), attrezzatura, false);
+        anello.userData.t = t;
+        return anello;
+      });
+
+      // Mulinello: corpo fisso e manovella che gira
+      const mulinello = new THREE.Group();
+      attrezzatura.add(mulinello);
+      const disco = new THREE.CylinderGeometry(0.4, 0.4, 0.34, 28); disco.rotateX(Math.PI / 2);
+      pezzo(disco, toon(0x6a4ce0), mulinello);
+      const bobina = new THREE.CylinderGeometry(0.27, 0.27, 0.4, 28); bobina.rotateX(Math.PI / 2);
+      pezzo(bobina, toon(0xeffcf8), mulinello, false);
+      const manovella = new THREE.Group();
+      manovella.position.z = 0.26;
+      mulinello.add(manovella);
+      const braccio = pezzo(new THREE.BoxGeometry(0.62, 0.1, 0.07), toon(0xffd23f), manovella);
+      braccio.position.x = 0.2;
+      const pomello = new THREE.CylinderGeometry(0.1, 0.1, 0.26, 16); pomello.rotateX(Math.PI / 2);
+      pezzo(pomello, toon(0xff6b6b), manovella).position.set(0.47, 0, 0.14);
+
+      // Lenza dalla punta all'acqua e galleggiante
+      const filo = pezzo(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), materialeLenza, attrezzatura, false);
+      const galleggiante = new THREE.Group();
+      attrezzatura.add(galleggiante);
+      pezzo(new THREE.SphereGeometry(0.2, 22, 16, 0, Math.PI * 2, 0, Math.PI / 2), toon(0xff6b6b), galleggiante);
+      pezzo(new THREE.SphereGeometry(0.2, 22, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), toon(0xffffff), galleggiante);
+      pezzo(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), toon(0xffd23f), galleggiante).position.y = 0.28;
+
+      // ---------- Il pesce "Nick": personaggio originale di questo progetto ----------
+      const pesce = new THREE.Group();      // posizione e grandezza
+      const corpo = new THREE.Group();      // orientamento
+      pesce.add(corpo);
+      pesce.visible = false;
+      scena.add(pesce);
+
+      const geoCorpo = new THREE.SphereGeometry(1, 56, 40);
+      const viola = new THREE.Color(0x7a5cf0), pancia = new THREE.Color(0xd8f06a), tinta = new THREE.Color();
+      const colori = [], pv = geoCorpo.attributes.position;
+      for (let i = 0; i < pv.count; i++) {
+        const x = pv.getX(i), y = pv.getY(i), z = pv.getZ(i);
+        const stretto = x < 0 ? 1 - 0.55 * Math.pow(-x, 1.6) : 1;    // si assottiglia verso la coda
+        tinta.copy(viola).lerp(pancia, THREE.MathUtils.smoothstep(-y, 0.2, 0.3));
+        colori.push(tinta.r, tinta.g, tinta.b);
+        pv.setXYZ(i, x * 1.25, y * 1.02 * stretto, z * 0.86 * stretto);
+      }
+      geoCorpo.setAttribute("color", new THREE.Float32BufferAttribute(colori, 3));
+      geoCorpo.computeVertexNormals();
+      pezzo(geoCorpo, toon(0xffffff, { vertexColors: true }), corpo);
+
+      // Le pinne sono forme piatte disegnate con curve e poi ispessite
+      // I vertici nello stesso punto ricevono la stessa normale: così il contorno non si spezza.
+      function ammorbidisci(geo) {
+        const pos = geo.attributes.position, nor = geo.attributes.normal, somme = new Map();
+        const chiave = (i) => [pos.getX(i), pos.getY(i), pos.getZ(i)].map((n) => Math.round(n * 1000)).join();
+        for (let i = 0; i < pos.count; i++) {
+          if (!somme.has(chiave(i))) somme.set(chiave(i), new THREE.Vector3());
+          somme.get(chiave(i)).add(new THREE.Vector3().fromBufferAttribute(nor, i));
+        }
+        somme.forEach((n) => n.normalize());
+        for (let i = 0; i < pos.count; i++) nor.setXYZ(i, ...somme.get(chiave(i)).toArray());
+      }
+      const rosa = toon(0xff5fa2);
+      function pinna(disegna, spessore = 0.08) {
+        const forma = new THREE.Shape();
+        disegna(forma);
+        const geo = new THREE.ExtrudeGeometry(forma, {
+          depth: spessore, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.04, bevelSegments: 3, curveSegments: 14
+        });
+        geo.translate(0, 0, -spessore / 2);
+        ammorbidisci(geo);
+        const gruppo = new THREE.Group();
+        pezzo(geo, rosa, gruppo);
+        corpo.add(gruppo);
+        return gruppo;
+      }
+      const coda = pinna((f) => {
+        f.moveTo(0.1, 0.12);
+        f.bezierCurveTo(-0.3, 0.35, -0.45, 0.95, -0.95, 0.85);
+        f.bezierCurveTo(-0.8, 0.45, -0.75, 0.2, -0.62, 0);
+        f.bezierCurveTo(-0.75, -0.2, -0.8, -0.45, -0.95, -0.85);
+        f.bezierCurveTo(-0.45, -0.95, -0.3, -0.35, 0.1, -0.12);
+      });
+      coda.position.set(-1.15, 0, 0);
+      const cresta = pinna((f) => {
+        f.moveTo(0.5, 0);
+        f.quadraticCurveTo(0.45, 0.45, 0.15, 0.62);
+        f.lineTo(0.1, 0.38);
+        f.quadraticCurveTo(-0.05, 0.55, -0.3, 0.6);
+        f.lineTo(-0.3, 0.32);
+        f.quadraticCurveTo(-0.5, 0.42, -0.72, 0.36);
+        f.lineTo(-0.7, -0.1);
+        f.lineTo(0.5, -0.1);
+      });
+      cresta.position.set(-0.05, 0.92, 0);
+      const pinneLaterali = [1, -1].map((lato) => {
+        const p = pinna((f) => {
+          f.moveTo(0.12, 0.14);
+          f.bezierCurveTo(-0.2, 0.3, -0.75, 0.2, -0.8, -0.12);
+          f.bezierCurveTo(-0.55, -0.1, -0.3, -0.4, 0.12, -0.16);
+        }, 0.05);
+        p.position.set(0, -0.2, 0.8 * lato);
+        p.userData.lato = lato;
+        return p;
+      });
+
+      // Occhi grandi, con pupille e palpebre
+      const palpebre = [], pupille = [];
+      [1, -1].forEach((lato) => {
+        const occhio = new THREE.Group();
+        occhio.position.set(0.72, 0.42, 0.42 * lato);
+        occhio.rotation.y = -0.42 * lato;
+        corpo.add(occhio);
+        pezzo(new THREE.SphereGeometry(0.4, 30, 22), toon(0xffffff), occhio);
+        const pupilla = pezzo(new THREE.SphereGeometry(0.22, 24, 18), new THREE.MeshBasicMaterial({ color: 0x0f2c47 }), occhio, false);
+        pupilla.position.set(0.27, 0.02, -0.04 * lato);
+        pupilla.scale.x = 0.75;
+        pupille.push(pupilla);
+        const luce = pezzo(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), pupilla, false);
+        luce.position.set(0.187, 0.1, 0.05);
+        const palpebra = pezzo(new THREE.SphereGeometry(0.43, 30, 14, 0, Math.PI * 2, 0, Math.PI / 2), toon(0x5a3fd0), occhio, false);
+        palpebra.rotation.z = 0.85;
+        palpebre.push(palpebra);
+      });
+      // Sorriso, dentino, macchie sul dorso
+      const sorriso = new THREE.TorusGeometry(0.3, 0.045, 10, 26, Math.PI);
+      sorriso.rotateZ(Math.PI); sorriso.rotateY(Math.PI / 2);
+      const bocca = pezzo(sorriso, new THREE.MeshBasicMaterial({ color: 0x0f2c47 }), corpo, false);
+      bocca.position.set(1.185, -0.08, 0);
+      const dente = pezzo(new THREE.BoxGeometry(0.06, 0.14, 0.13), toon(0xffffff), corpo, false);
+      dente.position.set(1.16, -0.43, 0.08);
+      [[-0.45, 0.45, 0.13], [-0.75, 0.2, 0.09], [-0.2, 0.2, 0.08]].forEach(([x, y, r]) => {
+        [1, -1].forEach((lato) => {
+          const macchia = pezzo(new THREE.SphereGeometry(r, 16, 12), toon(0x4c33bd), corpo, false);
+          const stretto = 1 - 0.55 * Math.pow(-x / 1.25, 1.6);
+          const z = 0.86 * stretto * Math.sqrt(Math.max(0, 1 - (x / 1.25) ** 2 - (y / (1.02 * stretto)) ** 2));
+          macchia.position.set(x, y, z * lato);
+          macchia.scale.z = 0.35;
+        });
+      });
+
+      // ---------- Travestimento da agente segreto: occhiali, cravatta, cartellino ----------
+      const nero = toon(0x1b2a3a);
+      const occhiali = new THREE.Group();
+      corpo.add(occhiali);
+      [1, -1].forEach((lato) => {
+        const lente = new THREE.Shape();
+        lente.moveTo(-0.34, 0.2);
+        lente.lineTo(0.34, 0.2);
+        lente.bezierCurveTo(0.36, -0.12, 0.2, -0.29, 0, -0.29);
+        lente.bezierCurveTo(-0.2, -0.29, -0.36, -0.12, -0.34, 0.2);
+        const geo = new THREE.ExtrudeGeometry(lente, { depth: 0.04, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 16 });
+        ammorbidisci(geo);
+        const montatura = new THREE.Group();
+        montatura.position.set(1.17, 0.44, 0.5 * lato);
+        montatura.rotation.y = Math.PI / 2 - 0.34 * lato;
+        occhiali.add(montatura);
+        pezzo(geo, nero, montatura);
+        const riflesso = pezzo(new THREE.PlaneGeometry(0.07, 0.3), new THREE.MeshBasicMaterial({ color: 0x8fb4cc }), montatura, false);
+        riflesso.position.set(-0.13, 0, 0.076);
+        riflesso.rotation.z = -0.5;
+        const stanghetta = pezzo(new THREE.BoxGeometry(0.85, 0.08, 0.05), nero, occhiali);
+        stanghetta.position.set(0.66, 0.56, 0.85 * lato);
+        stanghetta.rotation.y = 0.12 * lato;
+      });
+      const ponte = pezzo(new THREE.BoxGeometry(0.07, 0.08, 0.36), nero, occhiali);
+      ponte.position.set(1.29, 0.56, 0);
+
+      const cravatta = new THREE.Group();
+      cravatta.position.set(1.06, -0.6, 0);
+      cravatta.rotation.set(0, Math.PI / 2, 0);
+      corpo.add(cravatta);
+      const formaCravatta = new THREE.Shape();
+      [[-0.12, 0.08], [0.12, 0.08], [0.07, -0.08], [0.17, -0.5], [0, -0.68], [-0.17, -0.5], [-0.07, -0.08]]
+        .forEach(([x, y], i) => (i ? formaCravatta.lineTo(x, y) : formaCravatta.moveTo(x, y)));
+      const geoCravatta = new THREE.ExtrudeGeometry(formaCravatta, { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 });
+      ammorbidisci(geoCravatta);
+      pezzo(geoCravatta, toon(0xff5d5d), cravatta);
+
+      // Il cartellino: la scritta è disegnata su un piccolo canvas e usata come immagine
+      const foglio = document.createElement("canvas");
+      foglio.width = 256; foglio.height = 160;
+      const penna = foglio.getContext("2d");
+      penna.fillStyle = "#ffffff"; penna.fillRect(0, 0, 256, 160);
+      penna.fillStyle = "#0f2c47"; penna.fillRect(0, 0, 256, 44);
+      penna.font = "bold 72px Arial, sans-serif";
+      penna.textAlign = "center";
+      penna.fillText("@nick", 128, 122);
+      const cartellino = new THREE.Group();
+      cartellino.position.set(0.42, -0.5, 0.74);
+      cartellino.lookAt(0.42 + 0.35, -0.5 - 0.3, 0.74 + 0.9);
+      corpo.add(cartellino);
+      pezzo(new THREE.BoxGeometry(0.64, 0.4, 0.04), toon(0xffffff), cartellino);
+      const scritta = pezzo(new THREE.PlaneGeometry(0.64, 0.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(foglio) }), cartellino, false);
+      scritta.position.z = 0.025;
+
+      // ---------- Spruzzi e cerchi nell'acqua ----------
+      const gocce = Array.from({ length: 34 }, () => {
+        const goccia = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), toon(0xe4fbff));
+        goccia.visible = false;
+        goccia.userData.v = new THREE.Vector3();
+        scena.add(goccia);
+        return goccia;
+      });
+      const cerchi = [0, 1, 2].map(() => {
+        const cerchio = new THREE.Mesh(
+          new THREE.RingGeometry(0.86, 1, 44),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
+        );
+        cerchio.rotation.x = -Math.PI / 2;
+        scena.add(cerchio);
+        return cerchio;
+      });
+      function spruzzo(x, forza) {
+        gocce.forEach((g, i) => {
+          if (i / gocce.length > forza) return;
+          const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 1.7;
+          g.position.set(x, 0.05, 0);
+          g.userData.v.set(Math.cos(a) * r, 2.5 + Math.random() * 4 * forza, Math.sin(a) * r);
+          g.scale.setScalar(0.6 + Math.random() * 1.2);
+          g.visible = true;
+        });
+        cerchi.forEach((cerchio, i) => {
+          cerchio.position.set(x, 0.17, 0);
+          gsap.fromTo(cerchio.scale, { x: 0.2, y: 0.2 }, { x: 1.6 + i * 0.7, y: 1.6 + i * 0.7, duration: 1.3, delay: i * 0.16, ease: "power2.out" });
+          gsap.fromTo(cerchio.material, { opacity: 0.9 }, { opacity: 0, duration: 1.3, delay: i * 0.16 });
+        });
+      }
+
+      // ---------- Inquadratura ----------
+      let pagina = "home", modo = "nascosto";   // modo del pesce: nascosto, lenza, libero
+      const meta = { x: 0, y: 0, z: 2, scala: 1 };
+      let stretta = false;
+      function inquadra() {
+        const w = canvas.clientWidth, h = canvas.clientHeight, aspetto = w / h;
+        stretta = innerWidth <= 860 || innerWidth <= innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = aspetto;
+        if (stretta) {
+          const distanza = Math.max(13, 6 / (2 * Math.tan(Math.PI / 9) * aspetto));
+          const alto = distanza * Math.tan(Math.PI / 9);
+          camera.position.set(pagina === "home" ? 2.75 : 0, alto * 0.87, distanza);
+          camera.lookAt(camera.position.x, alto * 0.87, 0);
+        } else {
+          camera.position.set(0, 3, 11.2);
+          camera.lookAt(0, 2.95, 0);
+        }
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        calcolaMeta();
+      }
+      // Trasforma un punto dello schermo (-1..1) nel punto 3D dove va messo il pesce
+      function calcolaMeta() {
+        // Per ogni pagina: posizione orizzontale, verticale e grandezza (telefono, computer)
+        const [sx, sy, scala] = {
+          idea: stretta ? [-0.2, 0.64, 0.75] : [-0.66, -0.42, 1.15],
+          analisi: [0, -1.7, 0.6],                       // si tuffa sotto il bordo dello schermo
+          quiz: stretta ? [0, 0.7, 0.58] : [-0.6, -0.05, 1.15]
+        }[pagina] || (stretta ? [0.04, 0.6, 0.85] : [0.015, -0.02, 0.92]);
+        const raggio = new THREE.Vector3(sx, sy, 0.5).unproject(camera).sub(camera.position);
+        raggio.multiplyScalar((2 - camera.position.z) / raggio.z).add(camera.position);
+        Object.assign(meta, { x: raggio.x, y: raggio.y, scala });
+      }
+
+      // ---------- Comandi ----------
+      const inclinazione = -0.62;
+      function liberaPesce(durata) {
+        modo = "libero";
+        pesce.visible = true;
+        gsap.killTweensOf([pesce.position, pesce.scale, corpo.rotation]);
+        gsap.to(pesce.position, { x: meta.x, y: meta.y, z: meta.z, duration: durata, ease: "power2.inOut" });
+        gsap.to(pesce.scale, { x: meta.scala, y: meta.scala, z: meta.scala, duration: durata, ease: "power2.inOut" });
+        gsap.to(corpo.rotation, { x: 0, y: inclinazione, z: 0, duration: durata, ease: "power2.inOut" });
+      }
+      let sequenza = null;
+      function vai(nuova) {
+        if (sequenza) { sequenza.kill(); sequenza = null; }
+        const prima = pagina;
+        pagina = nuova;
+        inquadra();
+        if (nuova === "home") {
+          modo = "nascosto";
+          pesce.visible = false;
+          gsap.killTweensOf([stato, attrezzatura.position]);
+          Object.assign(stato, { piega: 0.06, amoY: 0, oscilla: 0 });
+          attrezzatura.position.x = 0;
+          attrezzatura.visible = true;
+          return;
+        }
+        if (prima === "home") {
+          gsap.to(attrezzatura.position, { x: 9, duration: menoMovimento ? 0 : 0.9, ease: "power2.in", onComplete: () => { attrezzatura.visible = false; } });
+        }
+        if (modo === "nascosto") {                       // pagina aperta senza aver pescato
+          pesce.position.set(meta.x, meta.y, meta.z);
+          pesce.scale.setScalar(meta.scala);
+          corpo.rotation.set(0, inclinazione, 0);
+        }
+        liberaPesce(menoMovimento ? 0 : 0.95);
+      }
+
+      // L'animazione della pesca, passo dopo passo
+      function pesca(finito) {
+        if (sequenza) return;
+        if (menoMovimento) { finito(); return; }
+        sequenza = gsap.timeline();
+        sequenza
+          // 1. qualcosa abbocca: il galleggiante va sotto
+          .call(() => spruzzo(punta.x, 0.3), null, 0.1)
+          .to(stato, { amoY: -0.45, piega: 0.4, duration: 0.22, ease: "power2.in" }, 0.1)
+          .to(stato, { amoY: -0.1, piega: 0.2, duration: 0.2 }, 0.35)
+          // 2. il pesce tira: la canna si flette e il mulinello gira
+          .call(() => spruzzo(punta.x, 0.45), null, 0.6)
+          .to(stato, { amoY: -1.6, piega: 1, duration: 0.45, ease: "power3.out" }, 0.58)
+          .to(stato, { giri: "-=26", duration: 2.2, ease: "power1.inOut" }, 0.7)
+          .to(stato, { piega: 0.82, duration: 0.14, yoyo: true, repeat: 5, ease: "sine.inOut" }, 1.0)
+          // 3. il pesce esce dall'acqua appeso alla lenza
+          .call(() => {
+            modo = "lenza";
+            pesce.visible = true;
+            pesce.scale.setScalar(0.72);
+          }, null, 1.75)
+          .call(() => spruzzo(punta.x, 1), null, 1.95)
+          .to(stato, { amoY: 2.9, duration: 0.95, ease: "back.out(1.5)" }, 1.8)
+          .to(stato, { piega: 0.45, duration: 0.9, ease: "elastic.out(1, 0.45)" }, 2.0)
+          .to(stato, { oscilla: 0.5, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut" }, 2.1)
+          // 4. si sgancia con una capriola e arriva nella pagina "Idea"
+          .call(() => { sequenza = null; corpo.rotation.z -= Math.PI * 2; finito(); }, null, 3.35);
+      }
+
+      function reagisci(giusto) {
+        if (menoMovimento || modo !== "libero") return;
+        if (giusto) gsap.fromTo(corpo.rotation, { x: 0 }, { x: Math.PI * 2, duration: 0.8, ease: "back.out(1.2)", onComplete: () => { corpo.rotation.x = 0; } });
+        else gsap.fromTo(corpo.rotation, { z: -0.22 }, { z: 0, duration: 0.9, ease: "elastic.out(1.6, 0.25)" });
+      }
+
+      // Fine del quiz: Nick abbassa gli occhiali e fa l'occhiolino
+      const faccia = { giu: 0, occhiolino: 0, pensa: 0 };
+      function smaschera(attivo) {
+        gsap.killTweensOf(faccia);
+        if (menoMovimento) { faccia.giu = attivo ? 1 : 0; return; }
+        gsap.to(faccia, { giu: attivo ? 1 : 0, duration: 0.6, delay: attivo ? 0.9 : 0, ease: "back.out(1.4)" });
+        gsap.to(faccia, { occhiolino: attivo ? 1 : 0, duration: 0.16, delay: attivo ? 1.8 : 0 });
+        if (attivo) gsap.to(faccia, { occhiolino: 0, duration: 0.2, delay: 2.7 });
+      }
+
+      // Pagina "Idea": Nick abbassa gli occhiali, alza il muso e guarda la nuvoletta
+      function pensa(attivo) {
+        if (menoMovimento) { faccia.pensa = attivo ? 1 : 0; return; }
+        gsap.to(faccia, { pensa: attivo ? 1 : 0, duration: 0.6, delay: attivo ? 0.7 : 0, ease: "power2.out" });
+      }
+
+      // ---------- Clic sulla canna ----------
+      const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+      function toccaCanna(evento) {
+        if (pagina !== "home") return false;
+        const r = canvas.getBoundingClientRect();
+        mouse.set(((evento.clientX - r.left) / r.width) * 2 - 1, 1 - ((evento.clientY - r.top) / r.height) * 2);
+        raycaster.setFromCamera(mouse, camera);
+        areaClic.geometry.computeBoundingSphere();
+        return raycaster.intersectObject(areaClic, false).length > 0;
+      }
+      canvas.addEventListener("pointermove", (e) => canvas.classList.toggle("sulla-canna", toccaCanna(e)));
+
+      // ---------- Ciclo di disegno: si ripete a ogni fotogramma ----------
+      const orologio = new THREE.Clock(), verticale = new THREE.Vector3(0, 1, 0);
+      const alto = new THREE.Vector3(), sotto = new THREE.Vector3(), direzione = new THREE.Vector3();
+      let tempo = 0;
+      function disegna() {
+        const dt = Math.min(orologio.getDelta(), 0.05);
+        tempo += menoMovimento ? 0 : dt;
+        materialeMare.uniforms.tempo.value = tempo;
+        nuvole.forEach((n, i) => { n.position.x += (menoMovimento ? 0 : dt) * (0.12 + i * 0.04); if (n.position.x > 26) n.position.x = -26; });
+
+        if (attrezzatura.visible) {
+          const piega = stato.piega + Math.sin(tempo * 1.4) * 0.015;
+          punta.set(puntaFerma.x + 0.15 * piega, puntaFerma.y - 1.35 * piega, 0);
+          tubi.forEach((aggiorna) => aggiorna());
+          anelli.forEach((anello) => {
+            curva.getPoint(anello.userData.t, c);
+            curva.getTangent(anello.userData.t, tangente);
+            anello.position.set(c.x - tangente.y * 0.13, c.y + tangente.x * 0.13, 0);
+            anello.rotation.set(0, 0.9, 0);
+          });
+          curva.getPoint(0.3, c);
+          curva.getTangent(0.3, tangente);
+          mulinello.position.set(c.x - tangente.y * 0.42, c.y + tangente.x * 0.42, 0.05);
+          manovella.rotation.z = stato.giri;
+
+          const dondola = modo === "lenza" ? stato.oscilla * Math.sin(tempo * 7) : 0;
+          const ondaY = stato.amoY === 0 ? Math.sin(tempo * 1.8) * 0.06 : 0;
+          alto.copy(punta);
+          sotto.set(punta.x + dondola, stato.amoY + ondaY + 0.1, 0);
+          direzione.subVectors(sotto, alto);
+          filo.position.copy(alto).addScaledVector(direzione, 0.5);
+          filo.scale.y = direzione.length();
+          filo.quaternion.setFromUnitVectors(verticale, direzione.normalize());
+          galleggiante.position.set(sotto.x, sotto.y, 0);
+          galleggiante.rotation.z = Math.sin(tempo * 1.5) * 0.12;
+
+          if (modo === "lenza") {                        // appeso: muso in su, sotto al galleggiante
+            const giro = Math.PI / 2 + dondola * 0.5;
+            corpo.rotation.set(0, 0, giro);
+            corpo.rotation.y = 0;
+            const l = 1.35 * pesce.scale.x;
+            pesce.position.set(sotto.x - Math.cos(giro) * l, sotto.y - 0.15 - Math.sin(giro) * l, 0);
+          }
+        }
+
+        // Il pesce nuota sul posto
+        const svelto = modo === "lenza" ? 16 : 3.6;
+        coda.rotation.y = Math.sin(tempo * svelto) * 0.45;
+        cresta.rotation.x = Math.sin(tempo * svelto * 0.5) * 0.06;
+        pinneLaterali.forEach((p) => { p.rotation.y = p.userData.lato * (0.55 + Math.sin(tempo * svelto * 0.8) * 0.3); });
+        corpo.position.y = modo === "libero" ? Math.sin(tempo * 1.5) * 0.1 : 0;
+        pesce.rotation.y = modo === "libero" ? Math.sin(tempo * 0.7) * 0.42 : 0;
+        const battito = tempo % 3.7 < 0.14 ? 1.9 : 0;    // ogni tanto sbatte le palpebre
+        palpebre.forEach((p, i) => { p.rotation.z = 0.85 - Math.max(battito, i === 0 ? faccia.occhiolino * 2.1 : 0); });
+        const giu = Math.max(faccia.giu, faccia.pensa);
+        occhiali.position.set(giu * 0.08, giu * -0.5, 0);
+        pupille.forEach((p, i) => p.position.set(0.27 - faccia.pensa * 0.05, 0.02 + faccia.pensa * 0.15, (i ? 0.04 : -0.04)));
+        if (modo === "libero") pesce.rotation.z = faccia.pensa * 0.2;
+        else pesce.rotation.z = 0;
+
+        gocce.forEach((g) => {
+          if (!g.visible) return;
+          g.userData.v.y -= 12 * dt;
+          g.position.addScaledVector(g.userData.v, dt);
+          if (g.position.y < -0.1) g.visible = false;
+        });
+        renderer.render(scena, camera);
+      }
+      addEventListener("resize", () => {
+        inquadra();
+        if (modo === "libero") liberaPesce(0.2);
+      });
+      inquadra();
+      renderer.setAnimationLoop(disegna);
+
+      return { vai, pesca, reagisci, smaschera, pensa, toccaCanna };
+    }
+  </script>
+
+  <!-- ==================== PAGINE E QUIZ ==================== -->
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Se una libreria non si carica o manca WebGL, il sito funziona lo stesso senza 3D.
+    let scena3d = null;
+    try {
+      if (window.THREE && window.gsap) scena3d = creaScena($("scena"));
+    } catch (errore) {
+      console.warn("Scena 3D non disponibile:", errore);
+    }
+    if (!scena3d) {
+      $("scena").hidden = true;
+      document.body.classList.add("senza-3d");
+      $("pesca").textContent = "Scopri la nostra idea";
+      $("aiuto").hidden = true;
+    }
+
+    // ---------- Navigazione: la pagina mostrata dipende da ciò che segue # nell'indirizzo ----------
+    const pagine = ["home", "idea", "confronto", "analisi", "quiz"];
+    const titoli = { home: "titolo-home", idea: "titolo-idea", confronto: "titolo-confronto", analisi: "titolo-analisi", quiz: "testo-domanda" };
+    let attuale = null;
+
+    function mostraPagina() {
+      const richiesta = location.hash.slice(1);
+      const nuova = pagine.includes(richiesta) ? richiesta : "home";
+      if (nuova === attuale) return;
+      const primaVolta = attuale === null;
+      attuale = nuova;
+
+      pagine.forEach((id) => { $(id).hidden = id !== nuova; });
+      document.querySelectorAll(".menu a").forEach((link) => {
+        if (link.hash === "#" + nuova) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      $(nuova).scrollTop = 0;
+      $("pesca").disabled = false;
+      if (scena3d) {
+        scena3d.vai(nuova);
+        scena3d.smaschera(nuova === "quiz" && !$("risultato").hidden);
+        scena3d.pensa(nuova === "idea");
+      }
+      if (nuova === "quiz" && !$("risultato").hidden) $("profilo").focus({ preventScroll: true });
+      else if (!primaVolta) $(titoli[nuova]).focus({ preventScroll: true });
+
+      if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (nuova === "idea") {                          // le bolle salgono, poi si apre la nuvola
+          gsap.fromTo(".bolla", { scale: 0 }, { scale: 1, duration: 0.3, stagger: 0.15, delay: 0.6, ease: "back.out(2)", clearProps: "transform" });
+          gsap.fromTo(".nuvola", { scale: 0, transformOrigin: innerWidth <= 860 ? "55% 0%" : "0% 60%" }, { scale: 1, duration: 0.6, delay: 1, ease: "back.out(1.3)", clearProps: "transform" });
+        }
+        if (nuova === "confronto") {
+          gsap.fromTo(".anonimo", { xPercent: -115 }, { xPercent: 0, duration: 0.7, ease: "power3.out", clearProps: "transform" });
+          gsap.fromTo(".cie", { xPercent: 115 }, { xPercent: 0, duration: 0.7, ease: "power3.out", clearProps: "transform" });
+        }
+      }
+    }
+    addEventListener("hashchange", mostraPagina);
+
+    function iniziaPesca() {
+      if ($("pesca").disabled) return;
+      if (!scena3d) { location.hash = "idea"; return; }
+      $("pesca").disabled = true;
+      scena3d.pesca(() => { location.hash = "idea"; });
+    }
+    $("pesca").addEventListener("click", iniziaPesca);
+    $("scena").addEventListener("click", (evento) => {
+      if (scena3d && scena3d.toccaCanna(evento)) iniziaPesca();
+    });
+
+    // ---------- Quiz ----------
+    // "giusta" è la posizione della risposta corretta (si conta da 0).
+    // Le ultime due domande sono opinioni: ogni risposta vale per un profilo.
+    const domande = [
+      {
+        tipo: "Come funziona",
+        testo: "Con la nostra proposta, cosa vedono di te gli altri utenti?",
+        risposte: ["Nome, cognome e foto della CIE", "Solo il nickname che hai scelto", "Il nickname e la tua data di nascita"],
+        giusta: 1,
+        perche: "In pubblico resta solo il nickname. La CIE serve una volta, al momento dell'iscrizione."
+      },
+      {
+        tipo: "Come funziona",
+        testo: "Quando si può scoprire chi c'è dietro un nickname?",
+        risposte: ["Quando un altro utente lo chiede al social", "Quando un post riceve molte critiche", "Quando si indaga su un reato e lo chiede l'autorità giudiziaria"],
+        giusta: 2,
+        perche: "Un commento antipatico non basta. Ci vuole un'indagine, e la Polizia Postale lavora con l'autorità giudiziaria."
+      },
+      {
+        tipo: "Un problema",
+        testo: "Qual è il pericolo più grande di un archivio che collega nickname e nomi veri?",
+        risposte: ["Se viene rubato, molte persone perdono la privacy insieme", "Occupa troppo spazio sui server", "Costringe tutti a cambiare nickname ogni anno"],
+        giusta: 0,
+        perche: "Si chiama data breach. Più dati stanno nello stesso posto, più quel posto va protetto."
+      },
+      {
+        tipo: "Un problema",
+        testo: "Chi rischia di più se l'anonimato completo sparisce?",
+        risposte: ["Chi pubblica ricette di cucina", "Chi denuncia illeciti o fa attivismo in situazioni pericolose", "Chi usa i social solo per guardare video"],
+        giusta: 1,
+        perche: "Per queste persone essere riconosciute può voler dire ritorsioni. Una legge seria dovrebbe prevedere tutele apposta."
+      },
+      {
+        tipo: "Un vantaggio",
+        testo: "Cosa cambierebbe per i più piccoli con la verifica tramite CIE?",
+        risposte: ["Potrebbero iscriversi a qualsiasi età", "Non vedrebbero più nessuna pubblicità", "L'età sarebbe controllata e non solo dichiarata"],
+        giusta: 2,
+        perche: "In Italia puoi dare da solo il consenso all'uso dei tuoi dati online dai 14 anni. Prima serve quello di un genitore."
+      },
+      {
+        tipo: "Un vantaggio",
+        testo: "Perché ci sarebbero meno bot e profili falsi?",
+        risposte: ["Perché ogni iscrizione richiede il documento di una persona vera", "Perché i bot non sanno scegliere un nickname", "Perché i social diventerebbero a pagamento"],
+        giusta: 0,
+        perche: "Creare profili in serie diventa molto più difficile. Impossibile no: resta il rischio di documenti rubati o prestati."
+      },
+      {
+        tipo: "La tua opinione, nessuna risposta è sbagliata",
+        testo: "Un social ti chiede la CIE per iscriverti. Cosa fai?",
+        risposte: ["Mi iscrivo: mi sento più al sicuro", "Prima leggo chi conserva i dati e per quanto tempo", "Rinuncio: non voglio collegare il mio nome al profilo"],
+        profili: ["sicurezza", "equilibrio", "privacy"]
+      },
+      {
+        tipo: "La tua opinione, nessuna risposta è sbagliata",
+        testo: "Che cosa ti preoccupa di più online?",
+        risposte: ["Che qualcuno sappia troppe cose di me", "Bulli e truffatori che la fanno franca", "Tutte e due le cose allo stesso modo"],
+        profili: ["privacy", "sicurezza", "equilibrio"]
+      }
+    ];
+    const profili = {
+      privacy: ["Difensore della Privacy", "Per te i dati personali vengono prima di tutto. Continua a chiedere chi li conserva e perché, e ricordati che anche le vittime di un reato online hanno bisogno di protezione."],
+      sicurezza: ["Paladino della Sicurezza", "Per te chi fa del male online deve risponderne. Continua a difendere chi è in difficoltà, e ricordati che più controlli vogliono anche più garanzie."],
+      equilibrio: ["Equilibrista Digitale", "Cerchi una via di mezzo tra sicurezza e privacy. È la posizione più scomoda, perché obbliga a guardare sempre tutti e due i lati."]
+    };
+    let numero = 0, esiti = [], voti = [];
+
+    function disegnaAvanzamento() {
+      $("avanzamento").replaceChildren(...domande.map((_, i) => {
+        const tacca = document.createElement("span");
+        if (esiti[i]) tacca.className = esiti[i];
+        else if (i === numero) tacca.className = "ora";
+        return tacca;
+      }));
+    }
+
+    function mostraDomanda() {
+      const d = domande[numero];
+      $("domanda").hidden = false;
+      $("risultato").hidden = true;
+      $("tipo").textContent = "Domanda " + (numero + 1) + " di " + domande.length + ". " + d.tipo;
+      $("testo-domanda").textContent = d.testo;
+      $("spiegazione").replaceChildren();
+      $("prossima").hidden = true;
+      $("prossima").textContent = numero === domande.length - 1 ? "Scopri il tuo profilo" : "Prossima domanda";
+      $("risposte").replaceChildren(...d.risposte.map((testo, i) => {
+        const bottone = document.createElement("button");
+        bottone.type = "button";
+        bottone.className = "risposta";
+        const casella = document.createElement("span");
+        casella.className = "casella";
+        casella.setAttribute("aria-hidden", "true");
+        bottone.append(casella, testo);
+        bottone.addEventListener("click", () => rispondi(i));
+        return bottone;
+      }));
+      disegnaAvanzamento();
+    }
+
+    function rispondi(scelta) {
+      const d = domande[numero];
+      const bottoni = [...$("risposte").children];
+      bottoni.forEach((b) => { b.disabled = true; });
+      bottoni[scelta].firstChild.textContent = "✕";      // la crocetta
+
+      const titolo = document.createElement("strong");
+      if (d.profili) {
+        voti.push(d.profili[scelta]);
+        esiti[numero] = "opinione";
+        bottoni[scelta].classList.add("scelta");
+        titolo.textContent = "Risposta registrata.";
+        $("spiegazione").replaceChildren(titolo, "Conta per il tuo profilo finale, non per il punteggio.");
+      } else {
+        const giusto = scelta === d.giusta;
+        esiti[numero] = giusto ? "giusta" : "sbagliata";
+        bottoni[d.giusta].classList.add("giusta");
+        if (!giusto) bottoni[scelta].classList.add("sbagliata");
+        titolo.textContent = giusto ? "Giusto!" : "No, la risposta giusta è: " + d.risposte[d.giusta] + ".";
+        $("spiegazione").replaceChildren(titolo, d.perche);
+        if (scena3d) scena3d.reagisci(giusto);
+      }
+      disegnaAvanzamento();
+      $("prossima").hidden = false;
+      $("prossima").focus();
+    }
+
+    function mostraRisultato() {
+      const giuste = esiti.filter((e) => e === "giusta").length;
+      const totale = domande.filter((d) => !d.profili).length;
+      // Se le due opinioni coincidono vince quel profilo, altrimenti sei un equilibrista.
+      // Una risposta "di mezzo" non cancella però una preferenza netta.
+      const nette = voti.filter((v) => v !== "equilibrio");
+      const chiave = nette.length > 0 && nette.every((v) => v === nette[0]) ? nette[0] : "equilibrio";
+      $("punti").textContent = "Risposte giuste: " + giuste + " su " + totale + ". Il tuo profilo è";
+      $("profilo").textContent = profili[chiave][0];
+      $("descrizione").textContent = profili[chiave][1];
+      $("domanda").hidden = true;
+      $("risultato").hidden = false;
+      $("quiz").scrollTop = 0;
+      $("profilo").focus({ preventScroll: true });
+      if (scena3d) { scena3d.reagisci(true); scena3d.smaschera(true); }
+    }
+
+    $("prossima").addEventListener("click", () => {
+      numero++;
+      if (numero === domande.length) { mostraRisultato(); return; }
+      mostraDomanda();
+      $("quiz").scrollTop = 0;
+      $("testo-domanda").focus({ preventScroll: true });
+    });
+    $("ricomincia").addEventListener("click", () => {
+      numero = 0; esiti = []; voti = [];
+      if (scena3d) scena3d.smaschera(false);
+      mostraDomanda();
+      $("testo-domanda").focus({ preventScroll: true });
+    });
+
+    mostraDomanda();
+    mostraPagina();
+  </script>
 </body>
 </html>
