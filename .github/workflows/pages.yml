@@ -44,8 +44,8 @@ jobs:
         shell: bash
         run: |
           WEEKDAY=$(TZ=Europe/Rome date +%u)
-          if [ "$WEEKDAY" -lt 4 ]; then
-            echo 'Notifica saltata da lunedì a mercoledì.'
+          if [ "$WEEKDAY" -lt 3 ]; then
+            echo 'Notifica saltata da lunedì a martedì.'
             exit 0
           fi
           export WEEKDAY
@@ -69,7 +69,7 @@ jobs:
           payload = {
               'sender': {'name': 'EdCivicaTPST', 'email': os.environ['SENDER_EMAIL']},
               'to': [{'email': os.environ['RECIPIENT_EMAIL']}],
-              'subject': '🌴 Stai ancora lavorando? Prenditi una vacanza!',
+              'subject': '[PROVA] 🌴 Stai ancora lavorando? Prenditi una vacanza!',
               'textContent': message + '\nProgetto: ' + os.environ['GITHUB_REPOSITORY']
                              + '\nBranch: ' + os.environ['GITHUB_REF_NAME'],
           }
