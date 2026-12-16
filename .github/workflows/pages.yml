@@ -1,48 +1,35 @@
 name: Controlla e pubblica su GitHub Pages
 
-# Quando parte: a ogni push sul branch master
 on:
   push:
     branches: [master]
-
-# Cosa può fare il workflow
 permissions:
-  contents: read   # leggere i file del repository
-  pages: write     # pubblicare su GitHub Pages
-  id-token: write  # dimostrare a Pages che il deploy arriva da questo repository
+  contents: read  
+  pages: write    
+  id-token: write 
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest   # una macchina virtuale nuova, fornita da GitHub
-    environment:             # Pages richiede di pubblicare in questo ambiente
+    runs-on: ubuntu-latest  
+    environment:            
       name: github-pages
     steps:
-      # 1. Copia i file del repository sulla macchina virtuale
       - uses: actions/checkout@v4
-
-      # 2. CONTROLLO: si ferma se nell'HTML è rimasto testo segnaposto
       - name: Cerca testo segnaposto
         run: |
           if grep -rnw -e "Lorem ipsum" -e "TODO" --include="*.html" .; then
             echo "Trovato testo segnaposto: correggilo prima di pubblicare"
             exit 1
           fi
-
-      # 3. CONTROLLO: si ferma se l'HTML contiene errori
       - name: Valida l'HTML
         run: npx --yes html-validate@9.7.2 index.html
-
-      # 4. MIGLIORAMENTO: scrive nel sito la data e il codice del commit
       - name: Scrivi data e versione
         run: |
           DATA=$(TZ=Europe/Rome date +%d-%m-%Y)
           COMMIT=$(git rev-parse --short HEAD)
           sed -i -e "s/__DATA__/$DATA/" -e "s/__COMMIT__/$COMMIT/" index.html
 
-      # 5. Impacchetta la cartella del sito in un archivio per Pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
-
-      # 6. Pubblica l'archivio su GitHub Pages
       - uses: actions/deploy-pages@v4
