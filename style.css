@@ -1,0 +1,139 @@
+/* ========== CARATTERI (file dei font presi dalla CDN jsDelivr) ========== */
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.3.1/files/dela-gothic-one-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5.3.1/files/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5.3.1/files/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ========== COLORI E REGOLE GENERALI ========== */
+:root {
+  --notte: #0f2c47;
+  --laguna: #1fa9ba;
+  --schiuma: #effcf8;
+  --limone: #ffd23f;
+  --corallo: #ff6b6b;
+  --viola: #6a4ce0;
+  --rosso: #a81c1c;
+  --titoli: "Dela Gothic One", "Arial Black", Impact, sans-serif;
+  --testo: "Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--notte);
+  font: 400 1.0625rem/1.5 var(--testo);
+  background: linear-gradient(#a9e4f2 0%, #dff5ee 36%, #fff0bf 58%);
+}
+/* Sfondo di riserva se la scena 3D non parte */
+body.senza-3d { background: linear-gradient(#a9e4f2 0%, #dff5ee 40%, #fff0bf 62%, #7fd4d6 62%, #1b93a6 100%); }
+h1, h2, h3 { margin: 0; font-family: var(--titoli); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+h1:focus, h2:focus { outline: none; }
+p, ul { margin: 0; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 4px solid var(--viola); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.solo-lettori {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* La scena e le pagine condividono lo spazio sotto il menu. */
+main { position: relative; min-width: 0; }
+#scena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#scena.sulla-canna { cursor: pointer; }
+
+.bottone {
+  display: inline-block;
+  padding: .8rem 1.5rem .7rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--limone);
+  box-shadow: 0 5px 0 var(--notte);
+  color: var(--notte);
+  font: 400 1.0625rem/1.2 var(--titoli);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bottone:hover { background: #ffe07a; }
+.bottone:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--notte); }
+.bottone:disabled { background: #fff; cursor: default; }
+
+/* ========== MENU ========== */
+.menu {
+  position: relative; z-index: 10;
+  min-height: 60px; padding: .25rem;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem;
+  background: var(--notte); color: #fff;
+}
+.menu a { padding: .55rem .9rem; border-radius: 8px; text-decoration: none; }
+.menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.menu a:focus-visible { outline-color: var(--limone); outline-offset: -2px; }
+.menu a[aria-current="page"] { background: var(--limone); color: var(--notte); font-weight: 700; }
+
+/* ========== LE CINQUE PAGINE ========== */
+.pagina { position: absolute; inset: 0; overflow: hidden auto; overflow-wrap: anywhere; }
+
+/* Pagina 1: i clic devono arrivare alla canna 3D, quindi la pagina li lascia passare */
+#home { pointer-events: none; }
+#home .testo { pointer-events: auto; }
+.testo { width: min(46%, 41rem); margin-left: clamp(1.25rem, 5vw, 5rem); padding: clamp(1.25rem, 5.5vh, 5rem) 0 2rem; }
+.testo h1 { font-size: clamp(2.5rem, 6.2vw, 6rem); line-height: 1; }
+.sottotitolo { margin-top: 1.5rem; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 700; line-height: 1.3; }
+.intro { max-width: 34rem; margin: 1rem 0 1.6rem; font-size: 1.125rem; }
+.aiuto { margin-top: 1.2rem; font-weight: 700; }
+
+/* Pagina 2: il pensiero di Nick. I cerchi bianchi dietro al testo formano la nuvola;
+   le quattro ombre senza sfocatura disegnano un unico contorno attorno a tutto. */
+#idea { padding: clamp(2.5rem, 8vh, 5rem) max(2rem, 5vw, (100% - 78rem) / 2) 2rem; pointer-events: none; }
+.pensiero {
+  position: relative;
+  width: min(60%, 46rem); margin-left: auto;
+  filter: drop-shadow(3px 0 0 var(--notte)) drop-shadow(-3px 0 0 var(--notte))
+          drop-shadow(0 3px 0 var(--notte)) drop-shadow(0 -3px 0 var(--notte));
+  pointer-events: auto;
+}
+.sbuffi span { position: absolute; border-radius: 50%; background: #fff; }
+.sbuffi span:nth-child(1) { left: 4%; top: -28px; width: 30%; height: 110px; }
+.sbuffi span:nth-child(2) { left: 28%; top: -46px; width: 34%; height: 130px; }
+.sbuffi span:nth-child(3) { right: 6%; top: -30px; width: 36%; height: 120px; }
+.sbuffi span:nth-child(4) { right: -26px; top: 14%; width: 110px; height: 42%; }
+.sbuffi span:nth-child(5) { right: -20px; bottom: 6%; width: 110px; height: 42%; }
+.sbuffi span:nth-child(6) { left: -26px; top: 12%; width: 110px; height: 40%; }
+.sbuffi span:nth-child(7) { left: -18px; bottom: 8%; width: 110px; height: 42%; }
+.sbuffi span:nth-child(8) { left: 8%; bottom: -26px; width: 40%; height: 100px; }
+.sbuffi span:nth-child(9) { right: 8%; bottom: -28px; width: 42%; height: 110px; }
+.bolla { position: absolute; border-radius: 50%; background: #fff; }
+.bolla-1 { left: -78px; top: 56%; width: 40px; height: 40px; }
+.bolla-2 { left: -118px; top: 66%; width: 26px; height: 26px; }
+.bolla-3 { left: -146px; top: 73%; width: 15px; height: 15px; }
+.contenuto { position: relative; padding: 1.4rem 2.4rem 1.6rem; border-radius: 60px; background: #fff; }
+.contenuto h2 { font-size: clamp(1.7rem, 3.2vw, 2.7rem); }
+.chiave { margin-top: .5rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; color: var(--viola); }
+.contenuto ol { margin: .9rem 0 1.3rem; padding: 0; list-style: none; counter-reset: passo; }
+.contenuto li { position: relative; padding: .55rem 0 .55rem 3.4rem; counter-increment: passo; }
+.contenuto li::before {
+  content: counter(passo);
+  position: absolute; left: 0; top: .65rem;
+  width: 2.4rem; height: 2.4rem; border-radius: 50%;
+  background: var(--notte); color: #fff;
+  font: 400 1.1rem/2.4rem var(--titoli); text-align: center;
+}
+.contenuto li strong { display: block; font-size: 1.125rem; }

@@ -1,0 +1,119 @@
+/* Pagina 3: due schede ai lati, il pesce in mezzo */
+#confronto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 30vw) minmax(0, 1fr);
+  padding: clamp(1rem, 4vh, 2.5rem) clamp(1rem, 3vw, 3rem);
+  align-items: start;
+  pointer-events: none;
+}
+#confronto > * { pointer-events: auto; }
+.scheda { padding: 1.5rem 1.6rem 1.7rem; }
+.scheda svg { display: block; height: clamp(84px, 14vh, 130px); margin: 0 auto 1rem; }
+.scheda h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); text-align: center; }
+.scheda ul { padding: 0; margin-top: 1.1rem; list-style: none; }
+.scheda li { padding: .6rem 0; border-top: 2px solid; }
+.scheda strong { display: block; }
+.anonimo { background: var(--notte); color: #fff; border-radius: 4px; }
+.anonimo li { border-color: #3c5a78; }
+.anonimo strong { color: #ffaaa5; }
+.cie { background: var(--schiuma); border-radius: 26px; }
+.cie li { border-color: #a5dcd0; }
+.cie strong { color: #0a6a4b; }
+.avanti { align-self: end; justify-self: center; grid-column: 2; grid-row: 1; }
+.cie { grid-column: 3; grid-row: 1; }
+
+/* Pagina 4: rischi e vantaggi, con gli stessi colori delle schede del confronto */
+#analisi {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem clamp(1rem, 2.5vw, 2.5rem);
+  align-content: start;
+  padding: clamp(1rem, 3.5vh, 2.5rem) clamp(1rem, 3vw, 3rem) 1.5rem;
+}
+.meta { padding: clamp(1.25rem, 3vh, 2rem) clamp(1.25rem, 2.5vw, 2.5rem); }
+.meta header { display: flex; align-items: center; gap: 1.1rem; }
+.meta header svg { flex: none; width: clamp(64px, 6.5vw, 100px); height: auto; }
+.meta h2 { font-size: clamp(1.4rem, 2.2vw, 2.1rem); }
+.meta ul { padding: 0; margin-top: 1rem; list-style: none; }
+.meta li { padding: .6rem 0; border-top: 2px solid; }
+.meta strong { display: block; font-size: 1.125rem; }
+.rischi { background: var(--notte); color: #fff; border-radius: 4px; }
+.rischi li { border-color: #3c5a78; }
+.rischi strong { color: #ffaaa5; }
+.vantaggi { background: var(--schiuma); border-radius: 26px; }
+.vantaggi li { border-color: #a5dcd0; }
+.vantaggi strong { color: #0a6a4b; }
+#analisi .bottone { grid-column: 1 / -1; justify-self: center; }
+
+/* Pagina 5: il quiz */
+#quiz { padding: clamp(1rem, 4vh, 2.5rem) clamp(1rem, 5vw, 5rem); pointer-events: none; }
+.foglio {
+  pointer-events: auto;
+  width: min(100%, 44rem); margin-left: auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background: #fff; border-radius: 14px;
+}
+.avanzamento { display: flex; gap: 6px; margin-bottom: 1.1rem; }
+.avanzamento span { flex: 1; height: 10px; border-radius: 5px; background: #d5e3ea; }
+.avanzamento .ora { background: var(--viola); }
+.avanzamento .giusta { background: #12a06f; }
+.avanzamento .sbagliata { background: var(--corallo); }
+.avanzamento .opinione { background: var(--limone); }
+.foglio h2 { font-size: clamp(1.3rem, 2.3vw, 1.8rem); line-height: 1.25; }
+.tipo { margin-bottom: .35rem; font-weight: 700; color: var(--viola); }
+.risposte { display: grid; gap: .6rem; margin: 1.2rem 0; }
+.risposta {
+  display: flex; gap: .85rem; align-items: center;
+  width: 100%; padding: .75rem 1rem;
+  border: 2px solid #9db4c2; border-radius: 8px;
+  background: #fff; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.risposta:hover:enabled { border-color: var(--viola); background: #f3f0ff; }
+.risposta:disabled { cursor: default; }
+/* La casella da "crocettare" */
+.casella {
+  flex: none; width: 28px; height: 28px;
+  border: 2px solid var(--notte); border-radius: 4px;
+  font: 700 1.25rem/24px var(--testo); text-align: center;
+}
+.risposta.giusta { border-color: #0c7a54; background: #dcf8ec; }
+.risposta.sbagliata { border-color: var(--rosso); background: #ffe6e3; }
+.risposta.scelta { border-color: var(--viola); background: #f3f0ff; }
+.spiegazione { margin-bottom: 1.2rem; }
+.spiegazione strong { display: block; }
+.profilo { margin: .3rem 0 .8rem; font-size: clamp(1.8rem, 4vw, 2.9rem) !important; color: var(--viola); }
+.foglio .blocco { margin-top: 1rem; }
+.foglio ul { margin: .35rem 0 1.5rem; padding-left: 1.2rem; }
+.versione { margin-top: 1.5rem; font-size: .9375rem; color: #45606f; }
+
+/* ========== TELEFONI E FINESTRE STRETTE ========== */
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .menu { min-height: 52px; gap: 0 .1rem; }
+  .menu a { padding: .35rem clamp(.3rem, 1.4vw, .6rem); font-size: clamp(.875rem, 3.75vw, 1rem); }
+  #idea, #confronto, #quiz { pointer-events: auto; }
+  .testo { width: auto; margin: 0; padding: 1.4rem 1.25rem 0; }
+  .testo h1 { font-size: clamp(2.3rem, 11.5vw, 5rem); }
+  .sottotitolo { margin-top: .9rem; font-size: 1.15rem; }
+  .intro { margin: .6rem 0 1rem; font-size: 1.0625rem; }
+  .aiuto { margin-top: .9rem; }
+  #confronto { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: clamp(5rem, 35dvh, 18rem); }
+  #confronto > * { grid-column: 1; grid-row: auto; }
+  .avanti { margin: .5rem 0 1.5rem; }
+  #idea { padding: clamp(8rem, 35dvh, 18rem) 1.6rem 3rem; }
+  .pensiero { width: auto; margin: 0; }
+  .contenuto { padding: .8rem 1.1rem 1rem; border-radius: 40px; }
+  .contenuto li { padding-left: 3rem; }
+  .sbuffi span:nth-child(n+4):nth-child(-n+7) { width: 70px; }
+  .sbuffi span:nth-child(4), .sbuffi span:nth-child(5) { right: -12px; }
+  .sbuffi span:nth-child(6), .sbuffi span:nth-child(7) { left: -12px; }
+  .bolla-1 { left: 60%; top: -58px; width: 25px; height: 25px; }
+  .bolla-2 { left: 56%; top: -79px; width: 17px; height: 17px; }
+  .bolla-3 { left: 53%; top: -95px; width: 11px; height: 11px; }
+  #analisi { grid-template-columns: minmax(0, 1fr); }
+  #quiz { padding-top: clamp(4rem, 26dvh, 14rem); }
+  .foglio { margin: 0 auto; }
+  .senza-3d #idea, .senza-3d #confronto, .senza-3d #quiz { padding-top: 3rem; }
+}
+@media (max-width: 380px) {
+  .meta header { gap: .65rem; }
+  .meta header svg { width: 44px; }
+}
