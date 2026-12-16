@@ -33,3 +33,60 @@ jobs:
         with:
           path: .
       - uses: actions/deploy-pages@v4
+
+
+      - name: Notifica Brevo da giovedì a domenica
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+        shell: bash
+        run: |
+          WEEKDAY=$(TZ=Europe/Rome date +%u)
+          if [ "$WEEKDAY" -lt 4 ]; then
+            echo 'Notifica saltata da lunedì a mercoledì.'
+            exit 0
+          fi
+          export WEEKDAY
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          required = ('BREVO_API_KEY', 'SENDER_EMAIL', 'RECIPIENT_EMAIL')
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              print('::warning::Secrets Brevo mancanti: ' + ', '.join(missing))
+              raise SystemExit(1)
+
+          if int(os.environ['WEEKDAY']) >= 6:
+              message = 'È weekend! Il deploy è online. Chiudi il portatile e prenota una vacanza! 🌴'
+          else:
+              message = 'Stai ancora lavorando? Il deploy è online. È quasi ora di una vacanza! 🌴'
+
+          payload = {
+              'sender': {'name': 'EdCivicaTPST', 'email': os.environ['SENDER_EMAIL']},
+              'to': [{'email': os.environ['RECIPIENT_EMAIL']}],
+              'subject': '🌴 Stai ancora lavorando? Prenditi una vacanza!',
+              'textContent': message + '\nProgetto: ' + os.environ['GITHUB_REPOSITORY']
+                             + '\nBranch: ' + os.environ['GITHUB_REF_NAME'],
+          }
+          request = urllib.request.Request(
+              'https://api.brevo.com/v3/smtp/email',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={'api-key': os.environ['BREVO_API_KEY'],
+                       'Content-Type': 'application/json', 'accept': 'application/json'},
+              method='POST',
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  print(f'Notifica accettata da Brevo (HTTP {response.status}).')
+          except urllib.error.HTTPError as error:
+              print(f'::warning::Brevo ha risposto con HTTP {error.code}')
+              raise SystemExit(1)
+          except (urllib.error.URLError, OSError):
+              print('::warning::Invio Brevo non riuscito per un errore di rete.')
+              raise SystemExit(1)
+          PY
