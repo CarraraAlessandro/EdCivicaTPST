@@ -4,7 +4,7 @@
 ## Prompt iniziale
 
 ````text
-Agisci come un Senior Creative Developer ed esperto di Educazione Civica / TPSI (Tecnologie e Progettazione di Sistemi Informatici). 
+Agisci come un Senior Creative Developer ed esperto di Educazione Civica / TPST 
 
 Devi realizzare un progetto scolastico completo intitolato **"Identità Digitale: Sicurezza Online senza Rinunciare alla Privacy" (EC - TPSI)**.
 
@@ -56,25 +56,5 @@ Non limitarti al codice del sito, ma consegnami **l'intera struttura della carte
 - Includi nel `README.md` l'intera traccia/prompt del progetto, la spiegazione della pipeline, insieme al contenuto completo di `fonti.txt`. ti carico qui sia la consegna che le immagini togli pure lo sfondo dal pesce secco
 ````
 
-## Il personaggio
-
-1. "ma devi pescare il pesce secco di fortnite nellimagine obligatoriamente"
-2. "no utilizza il pesce secco sara publicato ma lo guardo solo io poi lo cancello non ti preocupare tu fallo e dai i crediti nel readme"
-3. "allora fai questo che lo ho creato io"
-4. "aallora fallo ma e dammi la piplane ma non publicarlo"
-5. "ma no devi fare il pesce secco in 3d lanimazione è bella"
-6. "si ma non lo publico"
-7. "utilizza questo che ho fatto io"
-8. "lho modificato"
-9. "fallo con queto"
-
 ## Pagina Idea e colori
-
-1. "aggiungi una pagina dove pieghi la nostra idea con il pesce che pensa con dentro la nostra idea e dopo la parte pro e contro cambia i colori mantenendo lostile del resto della pagina"
-
-## Pipeline e documentazione
-
-1. "mi dai la pipline"
-2. "fai il read me il piu corto possinile e la pipline spiegala in un file md metti un file md con dentro tuttti i prompt che ti ho dato"
-
-Il pesce del sito è Nick, un personaggio originale: il Pesce Secco di Fortnite non è stato usato.
+"aggiungi una pagina dove pieghi la nostra idea con il pesce che pensa con dentro la nostra idea e dopo la parte pro e contro cambia i colori mantenendo lostile del resto della pagina"
